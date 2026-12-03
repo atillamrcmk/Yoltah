@@ -1,0 +1,102 @@
+<UserControl x:Class="Yoltah.Desktop.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Ayarlar" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,6,0,0"/>
+        <TabControl>
+            <TabItem Header="Kurum">
+                <StackPanel Margin="8">
+                    <TextBox Text="{Binding Name}" ToolTip="Kurum"/>
+                    <TextBox Text="{Binding Unit}" Margin="0,6,0,0" ToolTip="Birim"/>
+                    <TextBox Text="{Binding Province}" Margin="0,6,0,0" ToolTip="İl"/>
+                    <TextBox Text="{Binding District}" Margin="0,6,0,0" ToolTip="İlçe"/>
+                    <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveInstitutionCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Memuriyet mahalli">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top">
+                        <UniformGrid Columns="2">
+                            <TextBox Text="{Binding LocProvince}" Margin="0,0,4,4" ToolTip="İl"/>
+                            <TextBox Text="{Binding LocDistrict}" Margin="0,0,0,4" ToolTip="İlçe"/>
+                        </UniformGrid>
+                        <TextBox Text="{Binding Settlement}" Margin="0,0,0,4" ToolTip="Yerleşim"/>
+                        <TextBox Text="{Binding Classification}" Margin="0,0,0,4" ToolTip="Sınıflandırma"/>
+                        <TextBox Text="{Binding LocNote}" Margin="0,0,0,4" ToolTip="Açıklama"/>
+                        <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveLocationCommand}" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Locations}" Margin="0,8,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="İl" Binding="{Binding Province}" Width="120"/>
+                            <DataGridTextColumn Header="İlçe" Binding="{Binding District}" Width="120"/>
+                            <DataGridTextColumn Header="Sınıf" Binding="{Binding Classification}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Mesafe">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top">
+                        <UniformGrid Columns="4">
+                            <TextBox Text="{Binding FromProvince}" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding FromDistrict}" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding ToProvince}" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding ToDistrict}"/>
+                        </UniformGrid>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBox Width="100" Text="{Binding Kilometers}" Margin="0,0,6,0"/>
+                            <TextBox Width="180" Text="{Binding Source}" Margin="0,0,6,0"/>
+                            <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveDistanceCommand}" Margin="0,0,6,0"/>
+                            <Button Content="Excel" Style="{StaticResource QuietButton}" Command="{Binding ImportDistanceCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="Excel sütunları: çıkış il, çıkış ilçe, varış il, varış ilçe, kilometre, kaynak. Tahmin üretilmez." Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Distances}" Margin="0,8,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Çıkış" Binding="{Binding FromProvince}" Width="*"/>
+                            <DataGridTextColumn Header="Varış" Binding="{Binding ToProvince}" Width="*"/>
+                            <DataGridTextColumn Header="Km" Binding="{Binding Kilometers}" Width="80"/>
+                            <DataGridTextColumn Header="Kaynak" Binding="{Binding Source}" Width="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Kullanıcılar">
+                <StackPanel Margin="8">
+                    <TextBox Text="{Binding UserName}" ToolTip="Kullanıcı adı"/>
+                    <TextBox Text="{Binding Display}" Margin="0,6,0,0" ToolTip="Ad soyad"/>
+                    <PasswordBox x:Name="UserSecret" Margin="0,6,0,0" PasswordChanged="UserSecretChanged"/>
+                    <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Label" SelectedItem="{Binding Role}" Margin="0,6,0,0"/>
+                    <Button Content="Kullanıcı kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveUserCommand}" HorizontalAlignment="Left" Margin="0,8,0,8"/>
+                    <DataGrid ItemsSource="{Binding Users}" Height="180">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ad" Binding="{Binding DisplayName}" Width="*"/>
+                            <DataGridTextColumn Header="Kullanıcı" Binding="{Binding Username}" Width="140"/>
+                            <DataGridTextColumn Header="Rol" Binding="{Binding Role}" Width="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Yedek">
+                <StackPanel Margin="8">
+                    <PasswordBox x:Name="BackupSecret" PasswordChanged="BackupSecretChanged" ToolTip="İsteğe bağlı parola"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
+                        <Button Content="Yedekle" Style="{StaticResource PrimaryButton}" Command="{Binding BackupCommand}" Margin="0,0,6,0"/>
+                        <Button Content="Geri yükle" Style="{StaticResource QuietButton}" Command="{Binding RestoreCommand}"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Backups}" Height="200">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Zaman" Binding="{Binding At}" Width="150"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="140"/>
+                            <DataGridTextColumn Header="Dosya" Binding="{Binding Path}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Hakkında">
+                <TextBlock Margin="8" Text="{Binding About}" TextWrapping="Wrap"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

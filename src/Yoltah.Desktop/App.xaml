@@ -1,0 +1,27 @@
+﻿<Application x:Class="Yoltah.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Yoltah.Desktop"
+             xmlns:vm="clr-namespace:Yoltah.Desktop.ViewModels"
+             xmlns:views="clr-namespace:Yoltah.Desktop.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Palette.xaml"/>
+                <ResourceDictionary Source="Theme/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <conv:BoolVis x:Key="Vis"/>
+            <conv:BoolVis x:Key="Hide" Invert="True"/>
+            <DataTemplate DataType="{x:Type vm:OverviewModel}"><views:OverviewView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PersonnelModel}"><views:PersonnelView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:TemporaryModel}"><views:TemporaryView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PermanentModel}"><views:PermanentView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:EscortModel}"><views:EscortView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HistoryModel}"><views:HistoryView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AdvanceModel}"><views:AdvanceView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReportModel}"><views:ReportView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LegalModel}"><views:LegalView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsModel}"><views:SettingsView/></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

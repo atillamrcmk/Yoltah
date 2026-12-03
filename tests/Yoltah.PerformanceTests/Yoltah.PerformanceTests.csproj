@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Yoltah.Domain\Yoltah.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Yoltah.RuleEngine\Yoltah.RuleEngine.csproj" />
+    <ProjectReference Include="..\..\src\Yoltah.Infrastructure\Yoltah.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Yoltah.Application\Yoltah.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

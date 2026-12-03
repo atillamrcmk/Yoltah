@@ -1,0 +1,70 @@
+﻿<Window x:Class="Yoltah.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="YOLTAH – Yolluk ve Harcırah Hesaplama"
+        Height="800" Width="1280" MinHeight="640" MinWidth="960"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid Visibility="{Binding SignedIn, Converter={StaticResource Hide}}">
+            <Border Width="420" Padding="24" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="YOLTAH" FontSize="22" FontWeight="SemiBold"/>
+                    <TextBlock Text="Yolluk ve harcırah hesaplama. Resmî bakanlık yazılımı değildir." Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
+                    <TextBlock Text="Kurum adı" Style="{StaticResource FieldLabel}" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>
+                    <TextBox Text="{Binding Institution, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>
+                    <TextBlock Text="Ad soyad" Style="{StaticResource FieldLabel}" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>
+                    <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>
+                    <TextBlock Text="Kullanıcı adı" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Parola" Style="{StaticResource FieldLabel}"/>
+                    <PasswordBox x:Name="Secret" PasswordChanged="SecretChanged"/>
+                    <TextBlock Text="Parola en az 10 karakter, harf ve rakam içerir. Varsayılan parola yoktur." Foreground="{StaticResource MutedBrush}" Margin="0,6,0,10" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>
+                    <Button Content="Devam" Style="{StaticResource PrimaryButton}" Command="{Binding EnterCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid Visibility="{Binding SignedIn, Converter={StaticResource Vis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource NavyBrush}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="14,16,14,12">
+                        <TextBlock Text="YOLTAH" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Yerel çalışma" Foreground="#C5D0DB" FontSize="12"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Button Content="Genel bakış" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="genel"/>
+                        <Button Content="Geçici görev" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="gecici"/>
+                        <Button Content="Sürekli görev" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="surekli"/>
+                        <Button Content="Sevk ve nakil" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="sevk"/>
+                        <Button Content="Hesap geçmişi" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="gecmis"/>
+                        <Button Content="Personel" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="personel"/>
+                        <Button Content="Avans ve mahsup" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="avans"/>
+                        <Button Content="Raporlar" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="rapor"/>
+                        <Button Content="Mevzuat ve tarife" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="mevzuat"/>
+                        <Button Content="Ayarlar" Style="{StaticResource NavButton}" Command="{Binding OpenCommand}" CommandParameter="ayar"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <DockPanel Grid.Column="1">
+                <Border DockPanel.Dock="Top" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Text="{Binding TariffYear, StringFormat=Tarife {0}}"/>
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" Text="{Binding Who}"/>
+                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Org}"/>
+                    </DockPanel>
+                </Border>
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,4">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource MutedBrush}" Text="İnternetsiz"/>
+                        <TextBlock DockPanel.Dock="Right" Margin="0,0,16,0" Foreground="{StaticResource MutedBrush}" Text="{Binding BackupText, StringFormat=Son yedek {0}}"/>
+                        <TextBlock Foreground="{StaticResource MutedBrush}" Text="{Binding Version, StringFormat=Sürüm {0}}"/>
+                    </DockPanel>
+                </Border>
+                <ContentControl Content="{Binding Page}" Margin="12"/>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

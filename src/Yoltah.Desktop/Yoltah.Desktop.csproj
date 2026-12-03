@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Yoltah.Application\Yoltah.Application.csproj" />
+    <ProjectReference Include="..\Yoltah.Infrastructure\Yoltah.Infrastructure.csproj" />
+    <ProjectReference Include="..\Yoltah.Reporting\Yoltah.Reporting.csproj" />
+    <ProjectReference Include="..\Yoltah.Domain\Yoltah.Domain.csproj" />
+    <ProjectReference Include="..\Yoltah.RuleEngine\Yoltah.RuleEngine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Yoltah</AssemblyName>
+    <ApplicationIcon>..\..\assets\yoltah.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

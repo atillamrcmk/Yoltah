@@ -1,0 +1,40 @@
+<UserControl x:Class="Yoltah.Desktop.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Hesap geçmişi ve belge merkezi" Style="{StaticResource PageTitle}"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button DockPanel.Dock="Right" Content="Ara" Style="{StaticResource QuietButton}" Command="{Binding SearchCommand}" Margin="6,0,0,0"/>
+            <TextBox Text="{Binding Term, UpdateSourceTrigger=PropertyChanged}"/>
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ToolTip="İptal gerekçesi"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="PDF" Style="{StaticResource QuietButton}" Command="{Binding ExportCommand}" CommandParameter="pdf" Margin="0,0,6,0"/>
+                <Button Content="Excel" Style="{StaticResource QuietButton}" Command="{Binding ExportCommand}" CommandParameter="xlsx" Margin="0,0,6,0"/>
+                <Button Content="Yazdır" Style="{StaticResource QuietButton}" Command="{Binding PrintCommand}" Margin="0,0,6,0"/>
+                <Button Content="Düzeltme taslağı" Style="{StaticResource QuietButton}" Command="{Binding CorrectCommand}" Margin="0,0,6,0"/>
+                <Button Content="İptal et" Style="{StaticResource QuietButton}" Command="{Binding CancelItemCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding PageText}" Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}"/>
+        </StackPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="160"/>
+            </Grid.RowDefinitions>
+            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="No" Binding="{Binding Number}" Width="120"/>
+                    <DataGridTextColumn Header="Modül" Binding="{Binding Module}" Width="140"/>
+                    <DataGridTextColumn Header="Personel" Binding="{Binding Personnel}" Width="*"/>
+                    <DataGridTextColumn Header="Durum" Binding="{Binding State}" Width="110"/>
+                    <DataGridTextColumn Header="Doğrulama" Binding="{Binding Verification}" Width="120"/>
+                    <DataGridTextColumn Header="Tutar" Binding="{Binding Total}" Width="110"/>
+                    <DataGridTextColumn Header="Örnek" Binding="{Binding IsSample}" Width="60"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBox Grid.Row="1" Text="{Binding Detail, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0" Height="Auto"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

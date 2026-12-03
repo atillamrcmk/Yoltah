@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Yoltah.Domain/Yoltah.Domain.csproj" />
+    <Project Path="src/Yoltah.RuleEngine/Yoltah.RuleEngine.csproj" />
+    <Project Path="src/Yoltah.Application/Yoltah.Application.csproj" />
+    <Project Path="src/Yoltah.Infrastructure/Yoltah.Infrastructure.csproj" />
+    <Project Path="src/Yoltah.Reporting/Yoltah.Reporting.csproj" />
+    <Project Path="src/Yoltah.Desktop/Yoltah.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Yoltah.UnitTests/Yoltah.UnitTests.csproj" />
+    <Project Path="tests/Yoltah.RuleEngineTests/Yoltah.RuleEngineTests.csproj" />
+    <Project Path="tests/Yoltah.IntegrationTests/Yoltah.IntegrationTests.csproj" />
+    <Project Path="tests/Yoltah.PerformanceTests/Yoltah.PerformanceTests.csproj" />
+  </Folder>
+</Solution>

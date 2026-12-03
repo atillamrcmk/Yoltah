@@ -1,0 +1,34 @@
+<UserControl x:Class="Yoltah.Desktop.Views.AdvanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Avans ve mahsup" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}"/>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <ComboBox ItemsSource="{Binding People}" DisplayMemberPath="Label" SelectedItem="{Binding Person}"/>
+            <UniformGrid Columns="3" Margin="0,6,0,0">
+                <TextBox Text="{Binding Number}" Margin="0,0,6,0" ToolTip="Avans no"/>
+                <DatePicker SelectedDate="{Binding Date}" Margin="0,0,6,0"/>
+                <TextBox Text="{Binding Amount}" ToolTip="Tutar"/>
+            </UniformGrid>
+            <TextBox Text="{Binding Notes}" Margin="0,6,0,0" ToolTip="Açıklama"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="Avans kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Margin="0,0,6,0"/>
+                <Button Content="Seçileni mahsup et" Style="{StaticResource QuietButton}" Command="{Binding SettleCommand}" Margin="0,0,6,0"/>
+                <Button Content="Yenile" Style="{StaticResource QuietButton}" Command="{Binding RefreshCommand}" Margin="0,0,6,0"/>
+                <CheckBox Content="Yalnız açıklar" IsChecked="{Binding OnlyOpen}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="No" Binding="{Binding Number}" Width="120"/>
+                <DataGridTextColumn Header="Personel" Binding="{Binding Personnel}" Width="*"/>
+                <DataGridTextColumn Header="Avans" Binding="{Binding Advance}" Width="110"/>
+                <DataGridTextColumn Header="Harcırah" Binding="{Binding Total}" Width="110"/>
+                <DataGridTextColumn Header="Ödenecek" Binding="{Binding Payable}" Width="110"/>
+                <DataGridTextColumn Header="İade" Binding="{Binding Refund}" Width="110"/>
+                <DataGridTextColumn Header="Durum" Binding="{Binding State}" Width="110"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
