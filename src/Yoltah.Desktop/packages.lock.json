@@ -238,8 +238,8 @@
       "yoltah.application": {
         "type": "Project",
         "dependencies": {
-          "Yoltah.Domain": "[1.2.0, )",
-          "Yoltah.RuleEngine": "[1.2.0, )"
+          "Yoltah.Domain": "[1.3.0, )",
+          "Yoltah.RuleEngine": "[1.3.0, )"
         }
       },
       "yoltah.domain": {
@@ -251,25 +251,32 @@
           "ClosedXML": "[0.105.0, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.15, )",
-          "Yoltah.Application": "[1.2.0, )",
-          "Yoltah.Domain": "[1.2.0, )",
-          "Yoltah.Reporting": "[1.2.0, )",
-          "Yoltah.RuleEngine": "[1.2.0, )"
+          "Yoltah.Application": "[1.3.0, )",
+          "Yoltah.Domain": "[1.3.0, )",
+          "Yoltah.Reporting": "[1.3.0, )",
+          "Yoltah.RuleEngine": "[1.3.0, )"
         }
       },
       "yoltah.reporting": {
         "type": "Project",
         "dependencies": {
           "PDFsharp": "[6.2.1, )",
-          "Yoltah.Application": "[1.2.0, )",
-          "Yoltah.Domain": "[1.2.0, )"
+          "Yoltah.Application": "[1.3.0, )",
+          "Yoltah.Domain": "[1.3.0, )"
         }
       },
       "yoltah.ruleengine": {
         "type": "Project",
         "dependencies": {
-          "Yoltah.Domain": "[1.2.0, )"
+          "Yoltah.Domain": "[1.3.0, )"
         }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.13",
+        "contentHash": "D2UAuiGxFYBqeRXjjjGgvJ5UQifzn6wefmSqeKU7XcNGKLbJRP6X7kcPZ6opOBJGdCIlgbSxTvDpBbLvsN594A=="
       }
     }
   }
