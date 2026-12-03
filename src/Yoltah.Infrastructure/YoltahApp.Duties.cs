@@ -111,6 +111,7 @@ public sealed partial class YoltahApp
         row.TransportKurus = request.TransportKurus;
         row.AdvanceKurus = request.AdvanceKurus;
         row.FamilyJson = JsonSerializer.Serialize(request.Family, Json);
+        row.LinkedSpouseRegistry = (request.LinkedSpouseRegistry ?? "").Trim();
         row.State = request.Finalize ? CalculationState.Kesinlesti : CalculationState.Taslak;
         if (request.Id is null)
             db.Permanents.Add(row);
@@ -252,46 +253,181 @@ public sealed partial class YoltahApp
     {
         Require(Permissions.CanCalculate);
         await using var db = Create();
-        var row = await db.Calculations.AsNoTracking().Include(x => x.Participant)!.ThenInclude(x => x!.Duty).Include(x => x.Participant)!.ThenInclude(x => x!.Stays).Include(x => x.Participant)!.ThenInclude(x => x!.Spends).FirstAsync(x => x.Id == calculationId, cancellationToken);
-        if (row.Participant?.Duty is null)
-            throw new YoltahException("YLT-KAYIT-004", "Yalnızca geçici görev kaydından düzeltme açılabilir.");
-        var duty = row.Participant.Duty;
-        var copy = new Data.DutyRow
+        var row = await db.Calculations.Include(x => x.Participant)!.ThenInclude(x => x!.Duty).Include(x => x.Participant)!.ThenInclude(x => x!.Stays).Include(x => x.Participant)!.ThenInclude(x => x!.Spends).Include(x => x.Permanent).FirstAsync(x => x.Id == calculationId, cancellationToken);
+        if (row.State != CalculationState.Kesinlesti)
+            throw new YoltahException("YLT-KAYIT-004", "Düzeltme taslağı yalnızca kesinleşmiş kayıttan açılır.");
+        Data.CalculationRow draft;
+        if (row.Participant?.Duty is not null)
         {
-            Number = duty.Number + "-D",
-            Module = duty.Module,
-            Kind = duty.Kind,
-            AssignmentDate = duty.AssignmentDate,
-            Reason = duty.Reason,
-            Origin = duty.Origin,
-            Province = duty.Province,
-            District = duty.District,
-            Place = duty.Place,
-            InsideMahalli = duty.InsideMahalli,
-            MahalliVerified = duty.MahalliVerified,
-            Departure = duty.Departure,
-            ReturnAt = duty.ReturnAt,
-            OfficialVehicle = duty.OfficialVehicle,
-            PriorDays = duty.PriorDays,
-            PriorConfirmed = false,
-            WorkKey = duty.WorkKey,
-            Notes = "Düzeltme kaynağı: " + calculationId,
-            Inspection = duty.Inspection,
-            State = CalculationState.Taslak,
-            CreatedBy = Session!.UserId,
-            CreatedAt = DateTime.Now
-        };
-        var participant = new Data.ParticipantRow
+            var duty = row.Participant.Duty;
+            var copy = new Data.DutyRow
+            {
+                Number = duty.Number + "-D",
+                Module = duty.Module,
+                Kind = duty.Kind,
+                AssignmentDate = duty.AssignmentDate,
+                Reason = duty.Reason,
+                Origin = duty.Origin,
+                Province = duty.Province,
+                District = duty.District,
+                Place = duty.Place,
+                InsideMahalli = duty.InsideMahalli,
+                MahalliVerified = duty.MahalliVerified,
+                Departure = duty.Departure,
+                ReturnAt = duty.ReturnAt,
+                OfficialVehicle = duty.OfficialVehicle,
+                PriorDays = duty.PriorDays,
+                PriorConfirmed = duty.PriorConfirmed,
+                WorkKey = duty.WorkKey,
+                Notes = "Düzeltme kaynağı: " + calculationId,
+                Inspection = duty.Inspection,
+                State = CalculationState.Taslak,
+                CreatedBy = Session!.UserId,
+                CreatedAt = DateTime.Now
+            };
+            var participant = new Data.ParticipantRow
+            {
+                PersonnelId = row.Participant.PersonnelId,
+                SnapshotJson = row.Participant.SnapshotJson,
+                AdvanceKurus = row.Participant.AdvanceKurus
+            };
+            foreach (var stay in row.Participant.Stays)
+                participant.Stays.Add(new Data.StayRow { Date = stay.Date, InvoiceKurus = stay.InvoiceKurus, InvoiceNumber = stay.InvoiceNumber, FreeOrInstitutionPaid = stay.FreeOrInstitutionPaid, CapKurus = stay.CapKurus, PayableKurus = stay.PayableKurus });
+            foreach (var spend in row.Participant.Spends)
+                participant.Spends.Add(new Data.SpendRow { IsTransport = spend.IsTransport, Description = spend.Description, AmountKurus = spend.AmountKurus, Kind = spend.Kind, PersonalVehicle = spend.PersonalVehicle, Explanation = spend.Explanation });
+            copy.Participants.Add(participant);
+            draft = new Data.CalculationRow
+            {
+                SupersedesId = row.Id,
+                Version = row.Version + 1,
+                CalculatedAt = DateTime.Now,
+                TariffVersion = row.TariffVersion,
+                RuleSetVersion = row.RuleSetVersion,
+                Verification = row.Verification,
+                IsDefinitive = false,
+                State = CalculationState.Taslak,
+                TotalKurus = row.TotalKurus,
+                AdvanceKurus = row.AdvanceKurus,
+                PayableKurus = row.PayableKurus,
+                RefundKurus = row.RefundKurus,
+                ResultJson = row.ResultJson
+            };
+            participant.Calculations.Add(draft);
+            db.Duties.Add(copy);
+        }
+        else if (row.Permanent is not null)
         {
-            PersonnelId = row.Participant.PersonnelId,
-            SnapshotJson = row.Participant.SnapshotJson,
-            AdvanceKurus = row.Participant.AdvanceKurus
-        };
-        copy.Participants.Add(participant);
-        db.Duties.Add(copy);
-        await Audit(db, "DUZELTME", "Calculation", calculationId.ToString(), "Yeni taslak açıldı.", row.TariffVersion, row.RuleSetVersion, cancellationToken);
+            var source = row.Permanent;
+            var copy = new Data.PermanentRow
+            {
+                PersonnelId = source.PersonnelId,
+                SnapshotJson = source.SnapshotJson,
+                OldPlace = source.OldPlace,
+                NewPlace = source.NewPlace,
+                AssignmentDate = source.AssignmentDate,
+                Approval = source.Approval,
+                OldMahalli = source.OldMahalli,
+                NewMahalli = source.NewMahalli,
+                TravelStart = source.TravelStart,
+                TravelEnd = source.TravelEnd,
+                DistanceKilometers = source.DistanceKilometers,
+                DistanceSource = source.DistanceSource,
+                TransportKurus = source.TransportKurus,
+                AdvanceKurus = source.AdvanceKurus,
+                FamilyJson = source.FamilyJson,
+                LinkedSpouseRegistry = source.LinkedSpouseRegistry,
+                State = CalculationState.Taslak,
+                CreatedBy = Session!.UserId,
+                CreatedAt = DateTime.Now
+            };
+            draft = new Data.CalculationRow
+            {
+                SupersedesId = row.Id,
+                Version = row.Version + 1,
+                CalculatedAt = DateTime.Now,
+                TariffVersion = row.TariffVersion,
+                RuleSetVersion = row.RuleSetVersion,
+                Verification = row.Verification,
+                IsDefinitive = false,
+                State = CalculationState.Taslak,
+                TotalKurus = row.TotalKurus,
+                AdvanceKurus = row.AdvanceKurus,
+                PayableKurus = row.PayableKurus,
+                RefundKurus = row.RefundKurus,
+                ResultJson = row.ResultJson
+            };
+            copy.Calculations.Add(draft);
+            db.Permanents.Add(copy);
+        }
+        else
+            throw new YoltahException("YLT-KAYIT-004", "Düzeltme taslağı için kaynak görev bulunamadı.");
+
+        var documents = await db.Documents.AsNoTracking().Where(x => x.CalculationId == row.Id).ToListAsync(cancellationToken);
+        var links = documents.Select(document => new Data.DocumentRow { Kind = document.Kind, Path = document.Path, CreatedAt = DateTime.Now, IsDraft = true }).ToList();
+        db.Documents.AddRange(links);
+        await Audit(db, "DUZELTME", "Calculation", calculationId.ToString(), "Taslak açıldı. Avans kaydı kopyalanmadı.", row.TariffVersion, row.RuleSetVersion, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        return copy.Id;
+        foreach (var link in links)
+            link.CalculationId = draft.Id;
+        if (links.Count > 0)
+            await db.SaveChangesAsync(cancellationToken);
+        return draft.Id;
+    }
+
+    public async Task<CalculationOutcome> RecalculateDraftAsync(long draftCalculationId, CancellationToken cancellationToken)
+    {
+        Require(Permissions.CanCalculate);
+        await using var db = Create();
+        var row = await db.Calculations.AsNoTracking().Include(x => x.Participant)!.ThenInclude(x => x!.Duty).Include(x => x.Participant)!.ThenInclude(x => x!.Stays).Include(x => x.Participant)!.ThenInclude(x => x!.Spends).Include(x => x.Permanent).FirstAsync(x => x.Id == draftCalculationId, cancellationToken);
+        if (row.State != CalculationState.Taslak)
+            throw new YoltahException("YLT-KAYIT-005", "Yalnızca düzeltme taslağı yeniden hesaplanır.");
+        var tariffs = await Tariffs(db, cancellationToken);
+        if (row.Participant?.Duty is not null)
+        {
+            var duty = row.Participant.Duty;
+            var snap = JsonSerializer.Deserialize<PersonnelSnapshot>(row.Participant.SnapshotJson, Json)!;
+            var input = new TemporaryDutyInput
+            {
+                Statute = snap.Statute,
+                IsExternalSecurity = snap.IsExternalSecurity,
+                Inspection = duty.Inspection,
+                KadroDerecesi = snap.KadroDerecesi,
+                AylikDerecesi = snap.AylikDerecesi,
+                EkGosterge = snap.EkGosterge,
+                InsideMemuriyetMahalli = duty.InsideMahalli,
+                MemuriyetMahalliVerified = duty.MahalliVerified,
+                Departure = duty.Departure,
+                Return = duty.ReturnAt,
+                PriorCalendarDays = duty.PriorDays,
+                PriorDaysConfirmed = duty.PriorConfirmed,
+                OfficialVehicle = duty.OfficialVehicle,
+                Tariffs = tariffs,
+                AdvanceKurus = row.Participant.AdvanceKurus,
+                Accommodations = row.Participant.Stays.Select(s => new AccommodationInput { Date = s.Date, InvoiceKurus = s.InvoiceKurus, InvoiceNumber = s.InvoiceNumber, FreeOrInstitutionPaid = s.FreeOrInstitutionPaid }).ToList(),
+                TransportExpenses = row.Participant.Spends.Where(s => s.IsTransport).Select(s => new ExpenseInput { Description = s.Description, AmountKurus = s.AmountKurus, Kind = s.Kind, PersonalVehicle = s.PersonalVehicle, Explanation = s.Explanation }).ToList(),
+                OtherExpenses = row.Participant.Spends.Where(s => !s.IsTransport).Select(s => new ExpenseInput { Description = s.Description, AmountKurus = s.AmountKurus, Kind = s.Kind, Explanation = s.Explanation }).ToList()
+            };
+            return TemporaryDutyCalculator.Calculate(input);
+        }
+        var permanent = row.Permanent ?? throw new YoltahException("YLT-KAYIT-004", "Taslak kaynağı bulunamadı.");
+        var person = JsonSerializer.Deserialize<PersonnelSnapshot>(permanent.SnapshotJson, Json)!;
+        var family = JsonSerializer.Deserialize<List<FamilyMemberInput>>(permanent.FamilyJson, Json) ?? [];
+        return PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = person.Statute,
+            IsExternalSecurity = person.IsExternalSecurity,
+            KadroDerecesi = person.KadroDerecesi,
+            AylikDerecesi = person.AylikDerecesi,
+            EkGosterge = person.EkGosterge,
+            AssignmentDate = permanent.AssignmentDate,
+            TravelStart = permanent.TravelStart,
+            TravelEnd = permanent.TravelEnd,
+            DistanceKilometers = permanent.DistanceKilometers,
+            OfficerTransportKurus = permanent.TransportKurus,
+            Family = family,
+            AdvanceKurus = permanent.AdvanceKurus,
+            Tariffs = tariffs
+        });
     }
 
     private async Task<PermanentDutyInput> BuildPermanent(Data.AppDbContext db, Data.PersonnelRow person, PermanentSave request, CancellationToken ct) => new()
@@ -307,6 +443,10 @@ public sealed partial class YoltahApp
         DistanceKilometers = request.DistanceKilometers,
         DistanceSource = request.DistanceSource,
         OfficerTransportKurus = request.TransportKurus,
+        PartialTime = request.PartialTime,
+        AdministrationSubjectTo6245 = request.SubjectTo6245,
+        AlreadyPaidContinuousDuty = request.AlreadyHasContinuousDuty,
+        HalfDistanceAsAppointedSpouse = request.HalfDistanceAsSpouse,
         Family = request.Family,
         Tariffs = await Tariffs(db, ct),
         AdvanceKurus = request.AdvanceKurus
@@ -338,12 +478,57 @@ public sealed partial class YoltahApp
 
     private async Task<List<(Data.PersonnelRow Person, TemporaryDutyInput Input)>> LoadEscortPeople(Data.AppDbContext db, EscortSave request, CancellationToken ct)
     {
+        var shared = request.Shared ?? [];
+        var duplicateInvoice = shared.GroupBy(x => x.InvoiceNumber.Trim()).Any(g => g.Key.Length > 0 && g.Count() > 1);
+        var invoiceNumbers = shared.Select(x => x.InvoiceNumber.Trim()).Where(x => x.Length > 0).Distinct().ToList();
+        var usedInvoices = invoiceNumbers.Count == 0
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : (await db.Stays.AsNoTracking().Where(x => x.InvoiceNumber != null && invoiceNumbers.Contains(x.InvoiceNumber)).Select(x => x.InvoiceNumber!).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var list = new List<(Data.PersonnelRow, TemporaryDutyInput)>();
         foreach (var personSave in request.People)
         {
             var person = await db.Personnel.AsNoTracking().FirstAsync(x => x.Id == personSave.PersonnelId, ct);
-            var single = new TemporarySave(null, person.Id, request.Number, request.AssignmentDate, request.Kind, request.Reason, request.Origin, request.Province, request.District, "", request.InsideMahalli, request.MahalliVerified, request.Departure, request.Return, request.OfficialVehicle, request.PriorDays, request.PriorConfirmed, personSave.AdvanceKurus, null, InspectionScope.Yok, personSave.Stays, personSave.Transport, personSave.Other, false);
-            list.Add((person, await BuildTemporary(db, person, single, ct)));
+            var stays = personSave.Stays.ToList();
+            var blocks = new List<string>();
+            var equal = false;
+            if (duplicateInvoice)
+                blocks.Add("Aynı fatura numarası iki ortak giderde kullanıldı.");
+            if (shared.Any(x => usedInvoices.Contains(x.InvoiceNumber.Trim())))
+                blocks.Add("Bu fatura numarası başka bir kayıtta kullanılmış.");
+            foreach (var cost in shared)
+            {
+                var mine = cost.People.FirstOrDefault(x => x.PersonnelId == person.Id);
+                if (mine is null)
+                    continue;
+                if (stays.Any(s => s.Date == cost.Date))
+                {
+                    blocks.Add("Aynı gün hem ortak hem bireysel konaklama var.");
+                    continue;
+                }
+                if (cost.InstitutionPaid || mine.Free)
+                {
+                    stays.Add(new AccommodationInput { Date = cost.Date, InvoiceKurus = 0, InvoiceNumber = cost.InvoiceNumber, FreeOrInstitutionPaid = true });
+                    continue;
+                }
+                var documented = cost.People.Select(x => x.AmountKurus).ToList();
+                if (!SharedCost.TryAllocate(cost.TotalKurus, documented, cost.EqualSplit, out var shares, out var error))
+                {
+                    blocks.Add(error ?? "Ortak gider dağıtılamadı.");
+                    continue;
+                }
+                var index = cost.People.ToList().FindIndex(x => x.PersonnelId == person.Id);
+                if (cost.EqualSplit && cost.People.All(x => x.AmountKurus is null))
+                    equal = true;
+                stays.Add(new AccommodationInput
+                {
+                    Date = cost.Date,
+                    InvoiceKurus = shares[index],
+                    InvoiceNumber = cost.InvoiceNumber,
+                    FreeOrInstitutionPaid = false
+                });
+            }
+            var single = new TemporarySave(null, person.Id, request.Number, request.AssignmentDate, request.Kind, request.Reason, request.Origin, request.Province, request.District, "", request.InsideMahalli, request.MahalliVerified, request.Departure, request.Return, request.OfficialVehicle, request.PriorDays, request.PriorConfirmed, personSave.AdvanceKurus, null, InspectionScope.Yok, stays, personSave.Transport, personSave.Other, false);
+            list.Add((person, await BuildTemporary(db, person, single, ct, equal, blocks)));
         }
         return list;
     }

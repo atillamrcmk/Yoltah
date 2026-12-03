@@ -206,6 +206,16 @@ public static class TemporaryDutyCalculator
                 blocked.Add("Negatif fatura tutarı.");
         }
 
+        foreach (var block in input.ExtraBlocks)
+            findings.Add(F("ORTAK-GIDER", FindingLevel.Engel, block, "HK-33-D"));
+
+        if (input.UnverifiedSharedSplit)
+        {
+            findings.Add(F("ORTAK-PAY", FindingLevel.Engel,
+                "Ortak gider eşit bölündü. Belgede kişi tutarı yoksa bu bölüşüm kesin ödeme kuralı sayılmadı.",
+                "HK-33-D"));
+        }
+
         var statuteBlocked = input.Statute != EmploymentStatute.Memur4A || input.IsExternalSecurity;
         if (input.IsExternalSecurity)
         {
@@ -216,7 +226,7 @@ public static class TemporaryDutyCalculator
         else if (input.Statute != EmploymentStatute.Memur4A)
         {
             findings.Add(F("HK-STATU", FindingLevel.Engel,
-                "4/B, diğer statü ve sözleşmesinde harcırahı ayrıca yazılan personel için kesin gündelik üretilmedi. 6245 m. 8 son cümle ve Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar bu hesapta doğrulanmış otomatik kural olarak uygulanmıyor.",
+                "Sözleşmeli personel için geçici görev yolluğuna ilişkin sözleşme hükmü doğrulanmalıdır. Tutar sıfırlanmadı. 2025/1 Hakem Kurulu Kararı m. 47 yalnız sürekli görev yolluğunu düzenler.",
                 "HK-08"));
         }
 
@@ -521,6 +531,9 @@ public static class TemporaryDutyCalculator
         findings.Add(F(MoneyPolicy.Code, FindingLevel.Bilgi,
             "Kanunda kuruş yuvarlama kuralı yoktur. Aynı tarife dilimindeki kesirler toplanıp tutar bir kez, yarım kuruşta sıfırdan uzağa yuvarlandı. Ara yuvarlama yapılmadı.",
             MoneyPolicy.Code));
+        findings.Add(F("HK-43-KAPSAM", FindingLevel.Bilgi,
+            "Madde 43 metni seyahat günü hesabını yalnız sürekli göreve sınırlamaz. Bu geçici görev gündeliği madde 39 ile üretildi. Madde 43 ikinci bir gündelik olarak eklenmedi.",
+            "HK-43"));
 
         var legalBlock = statuteBlocked || !input.MemuriyetMahalliVerified || input.InsideMemuriyetMahalli is null
             || (!input.PriorDaysConfirmed && input.Inspection == InspectionScope.Yok)
@@ -643,11 +656,20 @@ public static class PermanentDutyCalculator
         Cite(citations, "HK-45", "6245 m. 45: personel için gündeliğin 20 katı, her hak sahibi fert için 10 katı ve bu kalem en çok 40 kat; kilometre başına yalnız personel için gündeliğin %5’i.");
         Cite(citations, "HK-47", "6245 m. 47: yurt içi mesafe, iki mahal arasında mutat ve elverişli en kısa kara veya deniz yoludur. Mesafe uydurulmaz.");
 
-        var statuteBlocked = input.Statute != EmploymentStatute.Memur4A || input.IsExternalSecurity;
+        var inHakemPeriod = input.AssignmentDate >= new DateOnly(2026, 1, 1) && input.AssignmentDate <= new DateOnly(2027, 12, 31);
+        var contractualReady = input.Statute == EmploymentStatute.Sozlesmeli4B
+            && !input.IsExternalSecurity
+            && input.AdministrationSubjectTo6245
+            && !input.PartialTime
+            && !input.AlreadyPaidContinuousDuty
+            && inHakemPeriod;
+        var statuteBlocked = input.IsExternalSecurity || (input.Statute != EmploymentStatute.Memur4A && !contractualReady);
         if (input.IsExternalSecurity)
             findings.Add(F("HK-JANDARMA", FindingLevel.Engel, "Harici güvenlik personeli için sürekli görev yolluğu kesin tutarı üretilmedi.", "HK-36"));
-        else if (input.Statute != EmploymentStatute.Memur4A)
-            findings.Add(F("HK-STATU", FindingLevel.Engel, "4/B ve diğer statüler için sürekli görev yolluğu kesin tutarı üretilmedi.", "HK-08"));
+        else if (input.Statute == EmploymentStatute.Sozlesmeli4B && !contractualReady)
+            findings.Add(F("HK-47-KARAR", FindingLevel.Engel, "Sürekli görev için Hakem Kurulu şartları eksik. Tutar sıfırlanmadı. Kısmi zaman, 6245'e tabi olmayan idare, sözleşmede zaten yolluk olması veya 1 Ocak 2026 – 31 Aralık 2027 dışı tarih kesin sonuca girmez.", "HK-47-KARAR"));
+        else if (input.Statute != EmploymentStatute.Memur4A && input.Statute != EmploymentStatute.Sozlesmeli4B)
+            findings.Add(F("HK-STATU", FindingLevel.Engel, "Bu statü için sürekli görev yolluğu kesin tutarı üretilmedi.", "HK-08"));
 
         if (input.TravelEnd < input.TravelStart)
             findings.Add(F("TARIH", FindingLevel.Engel, "Yolculuk bitişi başlangıçtan önce.", null));
@@ -663,19 +685,30 @@ public static class PermanentDutyCalculator
             findings.Add(F("MESAFE-SIFIR", FindingLevel.Bilgi, "Mesafe sıfır. Yer değiştirme giderinin kilometre kısmı sıfırlandı.", "HK-45"));
 
         var schedule = TariffSelector.ForDate(input.Tariffs, input.AssignmentDate);
-        TariffMatch? match = schedule is null ? null : TariffSelector.Select(schedule, input.KadroDerecesi, input.AylikDerecesi, input.EkGosterge, InspectionScope.Yok);
+        TariffMatch? match = schedule is null ? null : contractualReady
+            ? TariffSelector.Select(schedule, 5, 5, 0, InspectionScope.Yok)
+            : TariffSelector.Select(schedule, input.KadroDerecesi, input.AylikDerecesi, input.EkGosterge, InspectionScope.Yok);
+        if (contractualReady && match is not null)
+            findings.Add(F("HK-47-KARAR", FindingLevel.Bilgi, "2025/1 Hakem Kurulu Kararı m. 47: sürekli görev yolluğu, 5. derece kadrolu memur gündeliği esas alınarak üretildi. Geçici göreve uygulanmaz.", "HK-47-KARAR"));
         if (match is null)
             findings.Add(F("TARIFE", FindingLevel.Engel, "Atama tarihinde doğrulanmış gündelik dilimi yok.", "HK-33-A"));
 
-        var memurSpouse = input.Family.Any(f => f.Eligible && f.CivilServantSpouse);
-        if (memurSpouse)
+        var spouses = input.Family.Where(f => f.Eligible && f.CivilServantSpouse).ToList();
+        var spouseBlocks = spouses.Any(f => f.SpouseRoute is SpouseRoute.NotApplicable or SpouseRoute.Unspecified or SpouseRoute.DifferentPlace);
+        if (spouseBlocks)
         {
             findings.Add(F("HK-45-ES", FindingLevel.Engel,
-                "Memur eş için 45. madde (c) bendi yarı oran öngörür. Eşin 10 kat aile gideriyle çakışmaması bu sürümde kesin formüle bağlanmadı. Aile ve eşe ait yer değiştirme tutarı üretilmedi.",
+                "Memur eşin atama güzergâhı belirtilmedi veya farklı görev yerine atandı. 6245 m. 45 son fıkra yalnız aynı eski ve yeni görev mahallini söyler. Bu durum kesin tutara kapalıdır.",
+                "HK-45-ES"));
+        }
+        else if (spouses.Any(f => f.SpouseRoute == SpouseRoute.SamePlace))
+        {
+            findings.Add(F("HK-45-ES", FindingLevel.Bilgi,
+                "Aynı eski ve yeni görev mahalline atanan memur eş bu kayıtta 10 kat, aile gündeliği ve aile taşıtı olarak yazılmadı. Kendi kaydında 20 kat ve mesafe giderinin yarısı hesaplanır. Farklı güzergâhlar kurum teyidi olmadan kesinleşmez.",
                 "HK-45-ES"));
         }
 
-        var inputBlocked = findings.Any(f => f.Level == FindingLevel.Engel && f.Code is "TARIH" or "MESAFE" or "TUTAR" or "DERECE" or "TARIFE");
+        var inputBlocked = findings.Any(f => f.Level == FindingLevel.Engel && f.Code is "TARIH" or "MESAFE" or "TUTAR" or "DERECE" or "TARIFE" or "HK-45-ES");
         if (!inputBlocked && match is not null && schedule is not null)
         {
             var days = Article43.TravelDays(input.TravelStart, input.TravelEnd);
@@ -717,21 +750,25 @@ public static class PermanentDutyCalculator
             });
 
             var distanceAmount = DistanceAllowance(match.DailyKurus, input.DistanceKilometers);
+            if (input.HalfDistanceAsAppointedSpouse)
+                distanceAmount = MoneyPolicy.MulDivRound(distanceAmount, 1, 2);
             lines.Add(new LineItem
             {
                 Code = "YER-KM",
                 Category = LineCategory.YerDegistirme,
-                Title = "Yer değiştirme – mesafe",
-                Formula = $"{input.DistanceKilometers.ToString("0.###", MoneyPolicy.Tr)} km × gündeliğin %5’i = {MoneyPolicy.Format(distanceAmount)}",
+                Title = input.HalfDistanceAsAppointedSpouse ? "Yer değiştirme – mesafe (eş, yarı)" : "Yer değiştirme – mesafe",
+                Formula = input.HalfDistanceAsAppointedSpouse
+                    ? $"{input.DistanceKilometers.ToString("0.###", MoneyPolicy.Tr)} km × gündeliğin %5’i × 1/2 = {MoneyPolicy.Format(distanceAmount)}"
+                    : $"{input.DistanceKilometers.ToString("0.###", MoneyPolicy.Tr)} km × gündeliğin %5’i = {MoneyPolicy.Format(distanceAmount)}",
                 RoundedKurus = distanceAmount,
-                Citation = "6245 m. 45/c ve m. 47",
+                Citation = input.HalfDistanceAsAppointedSpouse ? "6245 m. 45 son fıkra" : "6245 m. 45/c ve m. 47",
                 RuleCode = "HK-45",
                 CountsTowardPayable = true
             });
 
-            if (!memurSpouse)
+            if (!spouseBlocks)
             {
-                var eligible = input.Family.Where(f => f.Eligible).ToList();
+                var eligible = input.Family.Where(f => f.Eligible && !f.PaidOnLinkedRecord && !(f.CivilServantSpouse && f.SpouseRoute == SpouseRoute.SamePlace)).ToList();
                 var familyLumpExact = match.DailyKurus * 10L * eligible.Count;
                 var cap = match.DailyKurus * 40L;
                 var familyLump = Math.Min(familyLumpExact, cap);
@@ -779,7 +816,7 @@ public static class PermanentDutyCalculator
             }
         }
 
-        var definitive = !statuteBlocked && !memurSpouse && !findings.Any(f => f.Level == FindingLevel.Engel);
+        var definitive = !statuteBlocked && !spouseBlocks && !findings.Any(f => f.Level == FindingLevel.Engel);
         if (!definitive)
         {
             lines = lines.Select(line => new LineItem
@@ -916,5 +953,54 @@ public static class EscortBatchCalculator
             progress?.Report(i + 1);
         }
         return results;
+    }
+}
+
+public static class SharedCost
+{
+    public static bool TryAllocate(long invoiceKurus, IReadOnlyList<long?> documented, bool equalRequested, out long[] shares, out string? error)
+    {
+        shares = new long[documented.Count];
+        error = null;
+        if (invoiceKurus < 0)
+        {
+            error = "Negatif fatura.";
+            return false;
+        }
+        if (documented.All(x => x is not null))
+        {
+            long sum = 0;
+            for (var i = 0; i < documented.Count; i++)
+            {
+                if (documented[i] < 0)
+                {
+                    error = "Negatif kişi tutarı.";
+                    return false;
+                }
+                shares[i] = documented[i]!.Value;
+                sum += shares[i];
+            }
+            if (sum != invoiceKurus)
+            {
+                error = "Kişi tutarlarının toplamı fatura tutarına eşit değil.";
+                return false;
+            }
+            return true;
+        }
+        if (documented.Any(x => x is not null))
+        {
+            error = "Kimi kişide tutar var, kimisinde yok.";
+            return false;
+        }
+        if (!equalRequested || documented.Count == 0)
+        {
+            error = "Kişi tutarı yok. Eşit bölüşüm istenmedi.";
+            return false;
+        }
+        var each = invoiceKurus / documented.Count;
+        var remainder = invoiceKurus % documented.Count;
+        for (var i = 0; i < documented.Count; i++)
+            shares[i] = each + (i < remainder ? 1 : 0);
+        return true;
     }
 }

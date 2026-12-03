@@ -91,7 +91,12 @@ public sealed record PermanentSave(
     long TransportKurus,
     long AdvanceKurus,
     IReadOnlyList<FamilyMemberInput> Family,
-    bool Finalize);
+    bool Finalize,
+    bool PartialTime = false,
+    bool SubjectTo6245 = false,
+    bool AlreadyHasContinuousDuty = false,
+    bool HalfDistanceAsSpouse = false,
+    string? LinkedSpouseRegistry = null);
 
 public sealed record EscortSave(
     string Number,
@@ -109,7 +114,25 @@ public sealed record EscortSave(
     int PriorDays,
     bool PriorConfirmed,
     IReadOnlyList<EscortPersonSave> People,
-    bool Finalize);
+    bool Finalize,
+    IReadOnlyList<SharedExpenseInput>? Shared = null);
+
+public sealed class SharedExpenseInput
+{
+    public string InvoiceNumber { get; init; } = "";
+    public long TotalKurus { get; init; }
+    public DateOnly Date { get; init; }
+    public bool InstitutionPaid { get; init; }
+    public bool EqualSplit { get; init; }
+    public IReadOnlyList<SharedPersonAmount> People { get; init; } = [];
+}
+
+public sealed class SharedPersonAmount
+{
+    public long PersonnelId { get; init; }
+    public long? AmountKurus { get; init; }
+    public bool Free { get; init; }
+}
 
 public sealed record EscortPersonSave(
     long PersonnelId,
@@ -237,6 +260,7 @@ public interface IYoltahApp
     Task<CalculationDetail?> GetCalculationAsync(long id, CancellationToken cancellationToken);
     Task CancelAsync(long calculationId, string reason, CancellationToken cancellationToken);
     Task<long> CorrectAsync(long calculationId, CancellationToken cancellationToken);
+    Task<CalculationOutcome> RecalculateDraftAsync(long draftCalculationId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<AdvanceRow>> AdvancesAsync(bool onlyOpen, CancellationToken cancellationToken);
     Task<long> SaveAdvanceAsync(AdvanceEdit edit, CancellationToken cancellationToken);

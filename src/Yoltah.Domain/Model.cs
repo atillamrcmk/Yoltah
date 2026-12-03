@@ -99,6 +99,15 @@ public enum InspectionScope
     Il = 3
 }
 
+public enum SpouseRoute
+{
+    NotApplicable = 0,
+    NotAppointed = 1,
+    SamePlace = 2,
+    DifferentPlace = 3,
+    Unspecified = 4
+}
+
 public enum LineCategory
 {
     Gundelik = 0,
@@ -332,6 +341,8 @@ public sealed class TemporaryDutyInput
     public IReadOnlyList<ExpenseInput> TransportExpenses { get; init; } = [];
     public IReadOnlyList<ExpenseInput> OtherExpenses { get; init; } = [];
     public long AdvanceKurus { get; init; }
+    public bool UnverifiedSharedSplit { get; init; }
+    public IReadOnlyList<string> ExtraBlocks { get; init; } = [];
 }
 
 public sealed class FamilyMemberInput
@@ -339,7 +350,9 @@ public sealed class FamilyMemberInput
     public FamilyRelation Relation { get; init; }
     public bool Eligible { get; init; }
     public bool CivilServantSpouse { get; init; }
+    public SpouseRoute SpouseRoute { get; init; }
     public bool TravelsWithOfficer { get; init; }
+    public bool PaidOnLinkedRecord { get; init; }
     public long TransportKurus { get; init; }
     public string? DisplayName { get; init; }
 }
@@ -358,6 +371,10 @@ public sealed class PermanentDutyInput
     public decimal DistanceKilometers { get; init; }
     public string? DistanceSource { get; init; }
     public long OfficerTransportKurus { get; init; }
+    public bool PartialTime { get; init; }
+    public bool AdministrationSubjectTo6245 { get; init; }
+    public bool AlreadyPaidContinuousDuty { get; init; }
+    public bool HalfDistanceAsAppointedSpouse { get; init; }
     public IReadOnlyList<FamilyMemberInput> Family { get; init; } = [];
     public IReadOnlyList<TariffSchedule> Tariffs { get; init; } = [];
     public long AdvanceKurus { get; init; }

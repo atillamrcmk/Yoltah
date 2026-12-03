@@ -18,12 +18,12 @@
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding PageText}" Margin="0,4,0,0"/>
                 <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Sicil" Binding="{Binding RegistryNumber}" Width="110"/>
-                        <DataGridTextColumn Header="Ad" Binding="{Binding FullName}" Width="*"/>
-                        <DataGridTextColumn Header="Unvan" Binding="{Binding Title}" Width="160"/>
-                        <DataGridTextColumn Header="Derece" Binding="{Binding AylikDerecesi}" Width="70"/>
-                        <DataGridTextColumn Header="Ek" Binding="{Binding EkGosterge}" Width="70"/>
-                        <DataGridTextColumn Header="Örnek" Binding="{Binding IsSample}" Width="60"/>
+                        <DataGridTextColumn Header="Sicil" Binding="{Binding RegistryNumber}" Width="100" MinWidth="88"/>
+                        <DataGridTextColumn Header="Ad" Binding="{Binding FullName}" Width="*" MinWidth="140"/>
+                        <DataGridTextColumn Header="Unvan" Binding="{Binding Title}" Width="*" MinWidth="100"/>
+                        <DataGridTextColumn Header="Derece" Binding="{Binding AylikDerecesi}" Width="72" MinWidth="64"/>
+                        <DataGridTextColumn Header="Ek" Binding="{Binding EkGosterge}" Width="56" MinWidth="48"/>
+                        <DataGridTextColumn Header="Örnek" Binding="{Binding IsSample}" Width="64" MinWidth="56"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
@@ -47,12 +47,12 @@
                     <TextBlock Text="Görev yeri" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Place, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Memuriyet mahalli" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Mahalli, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Göreve başlama" Style="{StaticResource FieldLabel}"/><DatePicker SelectedDate="{Binding Start}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <WrapPanel Margin="0,12,0,0">
                         <Button Content="Yeni" Style="{StaticResource QuietButton}" Command="{Binding NewPersonCommand}" Margin="0,0,6,0"/>
                         <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Margin="0,0,6,0"/>
                         <Button Content="Aktif / pasif" Style="{StaticResource QuietButton}" Command="{Binding ToggleCommand}" Margin="0,0,6,0"/>
-                        <Button Content="Örnek yükle" Style="{StaticResource QuietButton}" Command="{Binding SamplesCommand}"/>
-                    </StackPanel>
+                        <Button Content="Örnek yükle" Style="{StaticResource QuietButton}" Command="{Binding SamplesCommand}" Margin="0,0,8,8"/>
+                    </WrapPanel>
                     <TextBlock Text="Değişiklik geçmişi" Style="{StaticResource Section}" Margin="0,14,0,6"/>
                     <DataGrid ItemsSource="{Binding Changes}" Height="120">
                         <DataGrid.Columns>

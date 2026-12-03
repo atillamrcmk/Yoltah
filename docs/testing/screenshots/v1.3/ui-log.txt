@@ -1,0 +1,41 @@
+14:43:28 İlk pencere 3117 ms
+14:43:28 Açılış çalışma kümesi 181 MB
+14:43:29 Görüntü docs\testing\screenshots\v1.3\01-login.png 1280x760
+14:43:31 Görüntü docs\testing\screenshots\v1.3\02-dashboard.png 1280x760
+14:43:31 Personel 735 ms
+14:43:31 Görüntü docs\testing\screenshots\v1.3\03-personnel.png 1280x760
+14:43:32 Geçici görev 807 ms
+14:43:32 Görüntü docs\testing\screenshots\v1.3\04-temporary-duty.png 1280x760
+14:43:33 Sürekli görev 821 ms
+14:43:33 Görüntü docs\testing\screenshots\v1.3\05-permanent-duty.png 1280x760
+14:43:34 Sevk ve nakil 767 ms
+14:43:34 Görüntü docs\testing\screenshots\v1.3\06-transfer.png 1280x760
+14:43:35 Hesaplama geçmişi 800 ms
+14:43:35 Görüntü docs\testing\screenshots\v1.3\08-history.png 1280x760
+14:43:36 Avans ve mahsup 768 ms
+14:43:36 Görüntü docs\testing\screenshots\v1.3\09-advance.png 1280x760
+14:43:36 Raporlar 740 ms
+14:43:37 Görüntü docs\testing\screenshots\v1.3\10-reports.png 1280x760
+14:43:37 Mevzuat ve tarifeler 791 ms
+14:43:37 Görüntü docs\testing\screenshots\v1.3\11-tariffs.png 1280x760
+14:43:38 Ayarlar 763 ms
+14:43:38 Görüntü docs\testing\screenshots\v1.3\12-settings.png 1280x760
+14:43:39 Belge merkezi 728 ms
+14:43:39 Görüntü docs\testing\screenshots\v1.3\08b-documents.png 1280x760
+14:43:41 Görüntü docs\testing\screenshots\v1.3\11-personel-kayit.png 1280x760
+14:43:41 Personel kaydı denendi.
+14:43:42 Görüntü docs\testing\screenshots\v1.3\07-shared-expense.png 1280x760
+14:43:42 Ortak gider sekmesi açıldı.
+14:43:42 Açılır liste bulunamadı.
+14:43:42 Seçilecek tablo satırı yok.
+14:43:42 Görüntü docs\testing\screenshots\v1.3\16-small-window.png 1024x768
+14:43:42 1024x768 denendi.
+14:43:43 Görüntü docs\testing\screenshots\v1.3\16b-1366.png 1366x768
+14:43:43 Görüntü docs\testing\screenshots\v1.3\16c-1920.png 1920x1080
+14:43:44 Geçiş 0 küme 275 MB
+14:43:47 Geçiş 25 küme 289 MB
+14:43:50 Geçiş 50 küme 314 MB
+14:43:52 Geçiş 75 küme 310 MB
+14:43:55 100 geçiş sonrası küme 307 MB, tepe 314 MB
+14:43:57 İkinci pencere uyarısı göründü.
+14:43:57 Kapanış öncesi çalışma kümesi 307 MB

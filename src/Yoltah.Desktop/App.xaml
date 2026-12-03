@@ -7,8 +7,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Theme/Palette.xaml"/>
-                <ResourceDictionary Source="Theme/Controls.xaml"/>
+                <ResourceDictionary Source="Theme/Design.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <conv:BoolVis x:Key="Vis"/>
             <conv:BoolVis x:Key="Hide" Invert="True"/>

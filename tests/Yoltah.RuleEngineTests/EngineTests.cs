@@ -469,4 +469,191 @@ public class PermanentAndTravelTests
         });
         Assert.False(outcome.CanFinalize);
     }
+
+    [Fact]
+    public void Same_route_spouse_is_not_paid_again_as_a_family_member()
+    {
+        const long daily = 850_00;
+        var outcome = PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = EmploymentStatute.Memur4A,
+            KadroDerecesi = 8,
+            AylikDerecesi = 8,
+            AssignmentDate = new DateOnly(2026, 6, 1),
+            TravelStart = new DateTime(2026, 6, 1, 8, 0, 0),
+            TravelEnd = new DateTime(2026, 6, 1, 12, 0, 0),
+            DistanceKilometers = 400,
+            DistanceSource = "test",
+            Family =
+            [
+                new FamilyMemberInput { Relation = FamilyRelation.Es, Eligible = true, CivilServantSpouse = true, SpouseRoute = SpouseRoute.SamePlace, TravelsWithOfficer = true, TransportKurus = 35_00 },
+                new FamilyMemberInput { Relation = FamilyRelation.Cocuk, Eligible = true, TravelsWithOfficer = true, TransportKurus = 35_00 }
+            ],
+            Tariffs = [VerifiedTariffs.Year2026()]
+        });
+        var distance = daily * 400 * 5 / 100;
+        Assert.True(outcome.IsDefinitive);
+        Assert.Equal(daily * 10, outcome.Lines.Single(x => x.Code == "YER-AILE").RoundedKurus);
+        Assert.Equal(daily, outcome.Lines.Single(x => x.Code == "AILE-GUNDELIK").RoundedKurus);
+        Assert.Equal(35_00, outcome.Lines.Single(x => x.Code == "AILE-TASIT").RoundedKurus);
+        Assert.Equal(daily + daily * 20 + distance + daily * 10 + daily + 35_00, outcome.TotalKurus);
+    }
+
+    [Fact]
+    public void Personal_relocation_for_two_spouses_on_the_same_route_matches_the_half_distance_split()
+    {
+        const long daily = 850_00;
+        var distance = daily * 400 * 5 / 100;
+        var first = PermanentDutyCalculator.Calculate(SpouseTrip(false));
+        var second = PermanentDutyCalculator.Calculate(SpouseTrip(true));
+        Assert.Equal(daily * 20, first.Lines.Single(x => x.Code == "YER-KENDI").RoundedKurus);
+        Assert.Equal(distance, first.Lines.Single(x => x.Code == "YER-KM").RoundedKurus);
+        Assert.Equal(daily * 20 + distance, first.TotalKurus);
+        Assert.Equal(distance / 2, second.Lines.Single(x => x.Code == "YER-KM").RoundedKurus);
+        Assert.Equal(daily * 20 + distance / 2, second.TotalKurus);
+    }
+
+    [Fact]
+    public void Spouse_who_is_not_appointed_remains_a_family_member()
+    {
+        var outcome = PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = EmploymentStatute.Memur4A,
+            KadroDerecesi = 8,
+            AylikDerecesi = 8,
+            AssignmentDate = new DateOnly(2026, 6, 1),
+            TravelStart = new DateTime(2026, 6, 1, 8, 0, 0),
+            TravelEnd = new DateTime(2026, 6, 1, 8, 0, 0),
+            DistanceKilometers = 0,
+            Family = [new FamilyMemberInput { Relation = FamilyRelation.Es, Eligible = true, CivilServantSpouse = true, SpouseRoute = SpouseRoute.NotAppointed }],
+            Tariffs = [VerifiedTariffs.Year2026()]
+        });
+        Assert.True(outcome.IsDefinitive);
+        Assert.Equal(850_00 * 10, outcome.Lines.Single(x => x.Code == "YER-AILE").RoundedKurus);
+    }
+
+    [Fact]
+    public void Article_47_does_not_apply_outside_2026_and_2027()
+    {
+        var year = VerifiedTariffs.Year2026();
+        var later = new TariffSchedule
+        {
+            Year = 2028,
+            Version = "TEST-2028",
+            ValidFrom = new DateOnly(2028, 1, 1),
+            ValidTo = new DateOnly(2028, 12, 31),
+            Verification = VerificationStatus.Verified,
+            Source = "sentetik",
+            Bands = year.Bands
+        };
+        var outcome = PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = EmploymentStatute.Sozlesmeli4B,
+            KadroDerecesi = 1,
+            AylikDerecesi = 1,
+            EkGosterge = 8000,
+            AssignmentDate = new DateOnly(2028, 3, 1),
+            TravelStart = new DateTime(2028, 3, 1, 8, 0, 0),
+            TravelEnd = new DateTime(2028, 3, 1, 8, 0, 0),
+            AdministrationSubjectTo6245 = true,
+            Tariffs = [later]
+        });
+        Assert.Null(outcome.TotalKurus);
+        Assert.Contains(outcome.Findings, f => f.Code == "HK-47-KARAR");
+    }
+
+    private static PermanentDutyInput SpouseTrip(bool halfDistance) => new()
+    {
+        Statute = EmploymentStatute.Memur4A,
+        KadroDerecesi = 8,
+        AylikDerecesi = 8,
+        AssignmentDate = new DateOnly(2026, 6, 1),
+        TravelStart = new DateTime(2026, 6, 1, 8, 0, 0),
+        TravelEnd = new DateTime(2026, 6, 1, 8, 0, 0),
+        DistanceKilometers = 400,
+        DistanceSource = "test",
+        HalfDistanceAsAppointedSpouse = halfDistance,
+        Tariffs = [VerifiedTariffs.Year2026()]
+    };
+
+    [Fact]
+    public void Appointed_spouse_distance_is_half_of_paragraph_c()
+    {
+        var outcome = PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = EmploymentStatute.Memur4A,
+            KadroDerecesi = 5,
+            AylikDerecesi = 5,
+            AssignmentDate = new DateOnly(2026, 6, 1),
+            TravelStart = new DateTime(2026, 6, 1, 8, 0, 0),
+            TravelEnd = new DateTime(2026, 6, 1, 8, 0, 0),
+            DistanceKilometers = 100,
+            DistanceSource = "test",
+            HalfDistanceAsAppointedSpouse = true,
+            Tariffs = [VerifiedTariffs.Year2026()]
+        });
+        Assert.Equal(2_125_00, outcome.Lines.Single(x => x.Code == "YER-KM").RoundedKurus);
+        Assert.Equal(850_00 * 20 + 2_125_00, outcome.TotalKurus);
+    }
+
+    [Fact]
+    public void Different_route_spouse_stays_non_final()
+    {
+        var outcome = PermanentDutyCalculator.Calculate(new PermanentDutyInput
+        {
+            Statute = EmploymentStatute.Memur4A,
+            KadroDerecesi = 8,
+            AylikDerecesi = 8,
+            AssignmentDate = new DateOnly(2026, 6, 1),
+            TravelStart = new DateTime(2026, 6, 1, 8, 0, 0),
+            TravelEnd = new DateTime(2026, 6, 1, 8, 0, 0),
+            DistanceKilometers = 10,
+            DistanceSource = "test",
+            Family = [new FamilyMemberInput { Relation = FamilyRelation.Es, Eligible = true, CivilServantSpouse = true, SpouseRoute = SpouseRoute.DifferentPlace }],
+            Tariffs = [VerifiedTariffs.Year2026()]
+        });
+        Assert.Null(outcome.TotalKurus);
+    }
+
+    [Fact]
+    public void Contractual_continuous_duty_uses_fifth_degree_only_when_article_47_conditions_hold()
+    {
+        var ready = PermanentDutyCalculator.Calculate(Contract(true));
+        Assert.True(ready.IsDefinitive);
+        Assert.Equal($"20 × {MoneyPolicy.Format(850_00)} = {MoneyPolicy.Format(850_00 * 20)}", ready.Lines.Single(x => x.Code == "YER-KENDI").Formula);
+        Assert.Equal(850_00 * 20, ready.TotalKurus);
+
+        var missing = PermanentDutyCalculator.Calculate(Contract(false));
+        Assert.Null(missing.TotalKurus);
+        Assert.True(missing.PreviewTotalKurus > 0);
+        Assert.Contains(missing.Findings, f => f.Code == "HK-47-KARAR");
+    }
+
+    [Fact]
+    public void Shared_invoice_uses_documented_amounts_and_equal_split_does_not_grow_the_total()
+    {
+        Assert.True(SharedCost.TryAllocate(10_000, [4_000, 6_000], false, out var exact, out _));
+        Assert.Equal([4_000, 6_000], exact);
+        Assert.False(SharedCost.TryAllocate(10_000, [4_000, 5_000], false, out _, out var mismatch));
+        Assert.NotNull(mismatch);
+        Assert.True(SharedCost.TryAllocate(10_000, [null, null, null], true, out var split, out _));
+        Assert.Equal(10_000, split.Sum());
+        Assert.Equal(3_334, split.Max());
+    }
+
+    private static PermanentDutyInput Contract(bool ready) => new()
+    {
+        Statute = EmploymentStatute.Sozlesmeli4B,
+        KadroDerecesi = 1,
+        AylikDerecesi = 1,
+        EkGosterge = 8000,
+        AssignmentDate = new DateOnly(2026, 3, 2),
+        TravelStart = new DateTime(2026, 3, 2, 8, 0, 0),
+        TravelEnd = new DateTime(2026, 3, 2, 8, 0, 0),
+        DistanceKilometers = 0,
+        PartialTime = !ready,
+        AdministrationSubjectTo6245 = ready,
+        AlreadyPaidContinuousDuty = false,
+        Tariffs = [VerifiedTariffs.Year2026()]
+    };
 }

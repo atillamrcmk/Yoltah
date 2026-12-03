@@ -290,6 +290,7 @@ public sealed partial class YoltahApp
     public async Task<string> ExportPdfAsync(long calculationId, string path, CancellationToken cancellationToken)
     {
         RequireRead();
+        ExcelSheets.GuardWrite(path);
         var detail = await GetCalculationAsync(calculationId, cancellationToken) ?? throw new YoltahException("YLT-PDF-001", "Hesap bulunamadı.");
         var institution = await InstitutionAsync(cancellationToken);
         DraftPdf.Write(path, string.IsNullOrWhiteSpace(institution.Name) ? "Kurum adı girilmedi" : institution.Name, detail.SnapshotName, detail.Outcome, detail.State == CalculationState.Kesinlesti);
@@ -302,6 +303,7 @@ public sealed partial class YoltahApp
     public async Task<string> ExportExcelAsync(long calculationId, string path, CancellationToken cancellationToken)
     {
         RequireRead();
+        ExcelSheets.GuardWrite(path);
         var detail = await GetCalculationAsync(calculationId, cancellationToken) ?? throw new YoltahException("YLT-XLS-001", "Hesap bulunamadı.");
         ExcelSheets.WriteCalculation(path, detail);
         return path;

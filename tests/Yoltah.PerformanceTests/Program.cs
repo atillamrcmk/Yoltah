@@ -5,6 +5,28 @@ using Yoltah.RuleEngine;
 
 var hardware = $"{Environment.OSVersion}; işlemci sayısı {Environment.ProcessorCount}; bellek {GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024)} MB görünen";
 Console.WriteLine(hardware);
+if (args.Contains("--hacim"))
+{
+    var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "artifacts", "perf-v12"));
+    if (args.Length > 1)
+        root = args[1];
+    Directory.CreateDirectory(root);
+    var volume = new YoltahApp(root);
+    var boot = Stopwatch.StartNew();
+    await volume.InitializeAsync(CancellationToken.None);
+    boot.Stop();
+    Console.WriteLine($"şema {boot.Elapsed.TotalMilliseconds:0} ms");
+    await volume.SetupAdminAsync(new Yoltah.Application.SetupRequest("perf", "Ölçüm", "Olcum12345", "Ölçüm"), CancellationToken.None);
+    var seed = Stopwatch.StartNew();
+    await volume.SeedSyntheticVolumeAsync(10_000, 50_000, 100_000, CancellationToken.None);
+    seed.Stop();
+    Console.WriteLine($"10000 personel, 50000 görev, 100000 hesap {seed.Elapsed.TotalSeconds:0.0} sn");
+    var lookup = MeasureAsync(async () => await volume.SearchPersonnelAsync("HACIM-005000", false, 1, 20, CancellationToken.None), 30);
+    Console.WriteLine($"10000 içinde arama ortalama {lookup.Avg:0.0} ms p95 {lookup.P95:0.0} ms");
+    var broad = MeasureAsync(async () => await volume.SearchPersonnelAsync("Hacim", false, 1, 50, CancellationToken.None), 20);
+    Console.WriteLine($"geniş arama ortalama {broad.Avg:0.0} ms p95 {broad.P95:0.0} ms");
+    return;
+}
 
 var tariffs = new List<TariffSchedule> { VerifiedTariffs.Year2026() };
 var single = Sample(0);

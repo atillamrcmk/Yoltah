@@ -24,6 +24,7 @@ public sealed partial class YoltahApp
             }
             await using var db = Create();
             await db.Database.EnsureCreatedAsync(cancellationToken);
+            await EnsureColumn(db, "PermanentAssignments", "LinkedSpouseRegistry", "TEXT NOT NULL DEFAULT ''", cancellationToken);
             Data.CatalogSeed.Apply(db);
             if (await db.Users.AnyAsync(cancellationToken))
             {
@@ -45,6 +46,21 @@ public sealed partial class YoltahApp
             FileLog.Write(DataDirectory, "YLT-DB-001");
             return new BootstrapResult(false, false, "Veri tabanı açılamadı. Mevcut dosya silinmedi. Kod: YLT-DB-001");
         }
+    }
+
+    private static async Task EnsureColumn(Data.AppDbContext db, string table, string column, string definition, CancellationToken cancellationToken)
+    {
+        var connection = db.Database.GetDbConnection();
+        if (connection.State != System.Data.ConnectionState.Open)
+            await connection.OpenAsync(cancellationToken);
+        await using var check = connection.CreateCommand();
+        check.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = '{column}'";
+        var count = Convert.ToInt32(await check.ExecuteScalarAsync(cancellationToken));
+        if (count > 0)
+            return;
+        await using var alter = connection.CreateCommand();
+        alter.CommandText = $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {definition}";
+        await alter.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public async Task<AuthSession> SetupAdminAsync(SetupRequest request, CancellationToken cancellationToken)
@@ -194,7 +210,19 @@ public sealed partial class YoltahApp
     public async Task<ImportResult> ImportPersonnelAsync(string path, IReadOnlyDictionary<string, string> map, CancellationToken cancellationToken)
     {
         Require(Permissions.CanEditPersonnel);
-        var preview = ExcelSheets.ReadPersonnel(path, map);
+        List<ParsedPerson> preview;
+        try
+        {
+            preview = ExcelSheets.ReadPersonnel(path, map);
+        }
+        catch (YoltahException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            throw new YoltahException("YLT-DOSYA-007", "Excel dosyası okunamadı. Kayıtlar değiştirilmedi.");
+        }
         await using var db = Create();
         var existing = await db.Personnel.Select(x => x.RegistryNumber).ToListAsync(cancellationToken);
         var known = existing.ToHashSet(StringComparer.OrdinalIgnoreCase);

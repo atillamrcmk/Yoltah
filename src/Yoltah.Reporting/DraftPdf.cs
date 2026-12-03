@@ -38,7 +38,7 @@ public static class DraftPdf
             y = 42;
             gfx.DrawString(institution, bold, XBrushes.Black, new XRect(36, y, 520, 18), XStringFormats.TopLeft);
             y += 18;
-            gfx.DrawString(finalized ? "Hesap dökümü – resmî Örnek 27/28/29 formu değildir" : "TASLAK – kesin mali sonuç değildir", font, XBrushes.DarkRed, new XRect(36, y, 520, 16), XStringFormats.TopLeft);
+            gfx.DrawString(finalized ? "Hesap dökümü – resmî Örnek 27/28/29 ve e-Yolluk belgesi değildir" : "TASLAK – kesin mali sonuç ve e-Yolluk belgesi değildir", font, XBrushes.DarkRed, new XRect(36, y, 520, 16), XStringFormats.TopLeft);
             DrawHeader(gfx, font);
             y = 102;
         }

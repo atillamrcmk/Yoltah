@@ -1,3 +1,4 @@
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yoltah.Application;
@@ -11,6 +12,14 @@ public interface ILoadable
     Task LoadAsync();
 }
 
+public sealed class NavItem
+{
+    public required string Key { get; init; }
+    public required string Label { get; init; }
+    public required string Group { get; init; }
+    public override string ToString() => Label;
+}
+
 public partial class ShellModel : ObservableObject
 {
     private readonly YoltahApp _app;
@@ -21,7 +30,26 @@ public partial class ShellModel : ObservableObject
         _app = app;
         _firstSetup = needsSetup;
         SetupMode = needsSetup;
+        var items = new List<NavItem>
+        {
+            new() { Key = "genel", Label = "Genel bakış", Group = "İşlemler" },
+            new() { Key = "gecici", Label = "Geçici görev", Group = "İşlemler" },
+            new() { Key = "surekli", Label = "Sürekli görev", Group = "İşlemler" },
+            new() { Key = "sevk", Label = "Sevk ve nakil", Group = "İşlemler" },
+            new() { Key = "personel", Label = "Personel", Group = "İşlemler" },
+            new() { Key = "avans", Label = "Avans ve mahsup", Group = "İşlemler" },
+            new() { Key = "gecmis", Label = "Hesaplama geçmişi", Group = "İşlemler" },
+            new() { Key = "belge", Label = "Belge merkezi", Group = "Belge ve raporlama" },
+            new() { Key = "rapor", Label = "Raporlar", Group = "Belge ve raporlama" },
+            new() { Key = "mevzuat", Label = "Mevzuat ve tarifeler", Group = "Yönetim" },
+            new() { Key = "ayar", Label = "Ayarlar", Group = "Yönetim" }
+        };
+        Navigation = new ListCollectionView(items);
+        Navigation.GroupDescriptions.Add(new PropertyGroupDescription(nameof(NavItem.Group)));
     }
+
+    private bool _navSync;
+    public ListCollectionView Navigation { get; }
 
     public YoltahApp App => _app;
     public string Version => _app.Version;
@@ -36,7 +64,13 @@ public partial class ShellModel : ObservableObject
     [ObservableProperty] private string _org = "Kurum seçilmedi";
     [ObservableProperty] private string _tariffYear = "—";
     [ObservableProperty] private string _backupText = "Yedek yok";
-    [ObservableProperty] private string _dbText = "Yerel";
+    [ObservableProperty] private string _dbText = "Hazır";
+    [ObservableProperty] private string _pageTitle = "";
+    [ObservableProperty] private string _currentKey = "";
+    [ObservableProperty] private bool _navOpen = true;
+    public double NavWidth => NavOpen ? 220 : 108;
+
+    partial void OnNavOpenChanged(bool value) => OnPropertyChanged(nameof(NavWidth));
     [ObservableProperty] private object? _page;
 
     [RelayCommand]
@@ -73,18 +107,46 @@ public partial class ShellModel : ObservableObject
         TariffYear = tariffs.FirstOrDefault()?.Year.ToString() ?? "—";
         var backups = await _app.BackupHistoryAsync(CancellationToken.None);
         BackupText = backups.Count == 0 ? "Henüz yok" : backups[0].At.ToString("dd.MM.yyyy HH:mm");
-        DbText = "Yerel · " + _app.DatabasePath;
+        DbText = "Hazır";
     }
+
+    partial void OnCurrentKeyChanged(string value)
+    {
+        if (_navSync || string.IsNullOrEmpty(value))
+            return;
+        Open(value);
+    }
+
+    [RelayCommand]
+    private void ToggleNav() => NavOpen = !NavOpen;
 
     [RelayCommand]
     private void Open(string key)
     {
+        if (string.IsNullOrEmpty(key))
+            return;
+        _navSync = true;
+        CurrentKey = key;
+        PageTitle = key switch
+        {
+            "gecici" => "Geçici görev",
+            "surekli" => "Sürekli görev",
+            "sevk" => "Sevk ve nakil",
+            "belge" => "Belge merkezi",
+            "gecmis" => "Hesaplama geçmişi",
+            "personel" => "Personel",
+            "avans" => "Avans ve mahsup",
+            "rapor" => "Raporlar",
+            "mevzuat" => "Mevzuat ve tarifeler",
+            "ayar" => "Ayarlar",
+            _ => "Genel bakış"
+        };
         Page = key switch
         {
             "gecici" => new TemporaryModel(_app),
             "surekli" => new PermanentModel(_app),
             "sevk" => new EscortModel(_app),
-            "gecmis" => new HistoryModel(_app),
+            "belge" or "gecmis" => new HistoryModel(_app),
             "personel" => new PersonnelModel(_app),
             "avans" => new AdvanceModel(_app),
             "rapor" => new ReportModel(_app),
@@ -92,6 +154,7 @@ public partial class ShellModel : ObservableObject
             "ayar" => new SettingsModel(_app, RefreshChromeAsync),
             _ => new OverviewModel(_app, Open)
         };
+        _navSync = false;
         if (Page is ILoadable loadable)
             _ = Load(loadable);
     }

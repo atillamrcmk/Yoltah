@@ -1,0 +1,25 @@
+14:06:20 İlk pencere 18201 ms
+14:06:20 Açılış çalışma kümesi 179 MB
+14:06:23 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\01-genel-bakis.png 1280x720
+14:06:24 Personel 711 ms
+14:06:24 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\02-personel.png 1280x720
+14:06:25 Geçici görev 715 ms
+14:06:25 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\03-gecici-gorev.png 1280x720
+14:06:26 Sürekli görev 702 ms
+14:06:26 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\04-surekli-gorev.png 1280x720
+14:06:26 Sevk ve nakil 709 ms
+14:06:26 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\05-sevk.png 1280x720
+14:06:27 Hesap geçmişi 706 ms
+14:06:27 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\06-gecmis.png 1280x720
+14:06:28 Avans ve mahsup 713 ms
+14:06:28 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\07-avans.png 1280x720
+14:06:29 Raporlar 705 ms
+14:06:29 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\08-raporlar.png 1280x720
+14:06:29 Mevzuat ve tarife 716 ms
+14:06:30 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\09-mevzuat.png 1280x720
+14:06:30 Ayarlar 708 ms
+14:06:30 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\10-ayarlar.png 1280x720
+14:06:32 Görüntü C:\Users\Atilla\Desktop\Projeler\YOLTAH\docs\testing\screenshots\v1.2\11-personel-kayit.png 1280x720
+14:06:32 Personel kaydı denendi.
+14:06:35 İkinci pencere uyarısı göründü.
+14:06:35 Kapanış öncesi çalışma kümesi 235 MB

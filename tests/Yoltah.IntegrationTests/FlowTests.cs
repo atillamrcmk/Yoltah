@@ -99,6 +99,111 @@ public sealed class FlowTests : IDisposable
         Assert.Equal("bozuk", await File.ReadAllTextAsync(path));
     }
 
+    [Fact]
+    public async Task Duzeltme_taslagi_konaklama_ve_yol_giderini_tasir()
+    {
+        await _app.InitializeAsync(CancellationToken.None);
+        await _app.SetupAdminAsync(new SetupRequest("mutemet", "Ayşe Yönetici", "Sifre12345", "Örnek Kurum"), CancellationToken.None);
+        var id = await _app.SavePersonnelAsync(Person("Kemal", "Öztürk", "SIC-1", EmploymentStatute.Memur4A, 8, 0), CancellationToken.None);
+        var day = new DateTime(2026, 3, 2, 8, 0, 0);
+        var stays = new List<AccommodationInput> { new() { Date = DateOnly.FromDateTime(day), InvoiceKurus = 10_000, InvoiceNumber = "F-1" } };
+        var transport = new List<ExpenseInput> { new() { Description = "Otobüs", AmountKurus = 2_500, Kind = TransportKind.Otobus } };
+        var request = Trip(id, day, day.Date.AddHours(21), true) with { AdvanceKurus = 5_000, Stays = stays, Transport = transport, OfficialVehicle = false };
+        var expected = 56_667 + 10_000 + 2_500;
+        var preview = await _app.PreviewTemporaryAsync(request, CancellationToken.None);
+        Assert.Equal(expected, preview.TotalKurus);
+        var calcId = await _app.SaveTemporaryAsync(request, CancellationToken.None);
+        var draftId = await _app.CorrectAsync(calcId, CancellationToken.None);
+        var original = await _app.GetCalculationAsync(calcId, CancellationToken.None);
+        Assert.Equal(CalculationState.Kesinlesti, original!.State);
+        Assert.Equal(expected, original.Outcome.TotalKurus);
+        await using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=" + _app.DatabasePath);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT
+              (SELECT COUNT(*) FROM AccommodationExpenses s JOIN DutyParticipants p ON p.Id = s.ParticipantId JOIN AllowanceCalculations c ON c.ParticipantId = p.Id WHERE c.Id = $draft),
+              (SELECT COUNT(*) FROM ExpenseLines s JOIN DutyParticipants p ON p.Id = s.ParticipantId JOIN AllowanceCalculations c ON c.ParticipantId = p.Id WHERE c.Id = $draft),
+              (SELECT COUNT(*) FROM AdvancePayments),
+              (SELECT SupersedesId FROM AllowanceCalculations WHERE Id = $draft),
+              (SELECT State FROM AllowanceCalculations WHERE Id = $calc);
+            """;
+        command.Parameters.AddWithValue("$draft", draftId);
+        command.Parameters.AddWithValue("$calc", calcId);
+        await using var reader = await command.ExecuteReaderAsync();
+        Assert.True(await reader.ReadAsync());
+        Assert.Equal(1, reader.GetInt32(0));
+        Assert.Equal(1, reader.GetInt32(1));
+        Assert.Equal(1, reader.GetInt32(2));
+        Assert.Equal(calcId, reader.GetInt64(3));
+        Assert.Equal(3, reader.GetInt32(4));
+        var again = await _app.RecalculateDraftAsync(draftId, CancellationToken.None);
+        Assert.Equal(expected, again.TotalKurus);
+    }
+
+    [Fact]
+    public void Karsilastirma_sablonu_sentetik_satir_tasir()
+    {
+        var path = Path.Combine(_dir, "karsilastirma.xlsx");
+        ComparisonTemplate.Write(path);
+        Assert.True(new FileInfo(path).Length > 100);
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "YOLTAH.slnx")))
+            root = root.Parent;
+        if (root is not null)
+            ComparisonTemplate.Write(Path.Combine(root.FullName, "samples", "Mutemetlik_Karsilastirma_Sablonu.xlsx"));
+    }
+
+    [Fact]
+    public async Task Ortak_fatura_limiti_asar_ve_ikinci_kayitta_engellenir()
+    {
+        await _app.InitializeAsync(CancellationToken.None);
+        await _app.SetupAdminAsync(new SetupRequest("mutemet", "Ayşe Yönetici", "Sifre12345", "Örnek Kurum"), CancellationToken.None);
+        var first = await _app.SavePersonnelAsync(Person("Ada", "Yılmaz", "SIC-A", EmploymentStatute.Memur4A, 8, 0), CancellationToken.None);
+        var second = await _app.SavePersonnelAsync(Person("Berk", "Yılmaz", "SIC-B", EmploymentStatute.Memur4A, 8, 0), CancellationToken.None);
+        var day = new DateTime(2026, 3, 2, 8, 0, 0);
+        const long tariff = 850_00;
+        var cap = tariff * 8 / 5;
+        var request = Escort(day, first, second);
+        var preview = await _app.PreviewEscortAsync(request, null, CancellationToken.None);
+        Assert.Equal(2, preview.Count);
+        Assert.All(preview, view => Assert.Equal(cap, view.Outcome.Stays.Single().CapKurus));
+        Assert.All(preview, view => Assert.Equal(cap, view.Outcome.Stays.Single().PayableKurus));
+        Assert.Equal(cap * 2, preview.Sum(x => x.Outcome.Stays.Single().PayableKurus));
+        Assert.True(preview.Sum(x => x.Outcome.Stays.Single().PayableKurus) < 3_000_00);
+        await _app.SaveEscortAsync(request with { Finalize = true }, null, CancellationToken.None);
+        var again = await _app.PreviewEscortAsync(request, null, CancellationToken.None);
+        Assert.All(again, view => Assert.False(view.Outcome.CanFinalize));
+
+        var broken = Path.Combine(_dir, "bozuk.xlsx");
+        await File.WriteAllTextAsync(broken, "bu excel değil");
+        var before = await _app.SearchPersonnelAsync("SIC-A", false, 1, 20, CancellationToken.None);
+        await Assert.ThrowsAsync<YoltahException>(() => _app.ImportPersonnelAsync(broken, new Dictionary<string, string>(), CancellationToken.None));
+        var after = await _app.SearchPersonnelAsync("SIC-A", false, 1, 20, CancellationToken.None);
+        Assert.Equal(before.Items.Count, after.Items.Count);
+    }
+
+    private static EscortSave Escort(DateTime day, long first, long second)
+    {
+        var shared = new SharedExpenseInput
+        {
+            InvoiceNumber = "F-ORTAK",
+            TotalKurus = 3_000_00,
+            Date = DateOnly.FromDateTime(day),
+            People =
+            [
+                new SharedPersonAmount { PersonnelId = first, AmountKurus = 1_500_00 },
+                new SharedPersonAmount { PersonnelId = second, AmountKurus = 1_500_00 }
+            ]
+        };
+        return new EscortSave("SVK-1", DateOnly.FromDateTime(day), TemporaryMissionKind.HukumluTutukluSevki, "Sevk", "Merkez", "Ankara", "Çankaya",
+            day, day.Date.AddHours(21), true, false, true, 0, true,
+            [
+                new EscortPersonSave(first, 0, [], [], []),
+                new EscortPersonSave(second, 0, [], [], [])
+            ], false, [shared]);
+    }
+
     public void Dispose()
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

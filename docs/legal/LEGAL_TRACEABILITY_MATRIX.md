@@ -13,6 +13,8 @@
 | Konaklama 10 ve 11 | HK-33-D | 1360 ve 425 (850 TL diliminde) | Dipnot 1 |
 | Gün 91 konaklama | HK-33-D | Müstahak gündeliğin %40’ı | Dipnot 1 |
 | 31 Aralık – 1 Ocak | HK-33-A | Her gün kendi tarifesi | m. 33 |
+| Aynı güzergâh, 400 km, iki eş | HK-45-ES | 34.000 TL ve 25.500 TL. Eş için ikinci 10 kat yok | m. 45, ASBÜ örneği |
+| Ortak fatura 3.000 TL | HK-33-D | Ödenebilir 2.720 TL. İkinci kayıt kapalı | Dipnot 1 |
 | 100 km sürekli görev | HK-45 | Mesafe 4.250 TL (850 dilimi) | m. 45 |
 | Beş hak sahibi fert | HK-45 | Aile yer değiştirme tavanı 40 kat | m. 45 |
 | 4/B ve jandarma | HK-08, HK-PROTOKOL | Toplam boş, kesinleşme yok | m. 8, protokol |

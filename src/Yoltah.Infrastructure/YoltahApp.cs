@@ -17,7 +17,7 @@ public sealed partial class YoltahApp : IYoltahApp
     public string DatabasePath { get; }
     public string DataDirectory { get; }
     public AuthSession? Session { get; private set; }
-    public string Version => "1.0.0";
+    public string Version => typeof(YoltahApp).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
 
     public void NoteFault(string code) => FileLog.Write(DataDirectory, code);
 
@@ -127,7 +127,7 @@ public sealed partial class YoltahApp : IYoltahApp
         return _tariffs;
     }
 
-    private async Task<TemporaryDutyInput> BuildTemporary(Data.AppDbContext db, Data.PersonnelRow person, TemporarySave request, CancellationToken ct) => new()
+    private async Task<TemporaryDutyInput> BuildTemporary(Data.AppDbContext db, Data.PersonnelRow person, TemporarySave request, CancellationToken ct, bool unverifiedSplit = false, IReadOnlyList<string>? blocks = null) => new()
     {
         Statute = person.Statute,
         IsExternalSecurity = person.IsExternalSecurity,
@@ -146,7 +146,9 @@ public sealed partial class YoltahApp : IYoltahApp
         Accommodations = request.Stays,
         TransportExpenses = request.Transport,
         OtherExpenses = request.Other,
-        AdvanceKurus = request.AdvanceKurus
+        AdvanceKurus = request.AdvanceKurus,
+        UnverifiedSharedSplit = unverifiedSplit,
+        ExtraBlocks = blocks ?? []
     };
 
     private static void Reject(CalculationOutcome outcome)

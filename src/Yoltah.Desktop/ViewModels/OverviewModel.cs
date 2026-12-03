@@ -22,6 +22,7 @@ public partial class OverviewModel : ObservableObject, ILoadable
     [ObservableProperty] private string _pending = "0";
     [ObservableProperty] private string _advances = "0";
     [ObservableProperty] private string _missing = "0";
+    [ObservableProperty] private bool _hasRecent;
     public ObservableCollection<string> Recent { get; } = [];
 
     public async Task LoadAsync()
@@ -35,6 +36,7 @@ public partial class OverviewModel : ObservableObject, ILoadable
         Recent.Clear();
         foreach (var line in data.Recent)
             Recent.Add(line);
+        HasRecent = Recent.Count > 0;
     }
 
     [RelayCommand] private void Go(string key) => _open(key);

@@ -148,6 +148,7 @@ public sealed class PermanentRow
     public long TransportKurus { get; set; }
     public long AdvanceKurus { get; set; }
     public string FamilyJson { get; set; } = "[]";
+    public string LinkedSpouseRegistry { get; set; } = "";
     public CalculationState State { get; set; }
     public long CreatedBy { get; set; }
     public DateTime CreatedAt { get; set; }

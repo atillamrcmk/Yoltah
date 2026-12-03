@@ -32,6 +32,7 @@ public partial class PersonPick : ObservableObject
     [ObservableProperty] private bool _chosen;
     [ObservableProperty] private string _advance = "";
     [ObservableProperty] private string _transport = "";
+    [ObservableProperty] private string _share = "";
 }
 
 public sealed record TextLine(string Left, string Right);
@@ -40,6 +41,7 @@ public partial class TemporaryModel : ObservableObject, ILoadable
 {
     private readonly YoltahApp _app;
     private readonly DispatcherTimer _timer;
+    private int _searchGeneration;
     private long? _dutyId;
     private long? _calculationId;
 
@@ -77,6 +79,7 @@ public partial class TemporaryModel : ObservableObject, ILoadable
     public ObservableCollection<string> Findings { get; } = [];
     public ObservableCollection<string> Citations { get; } = [];
 
+    [ObservableProperty] private string _personQuery = "";
     [ObservableProperty] private PersonPick? _person;
     [ObservableProperty] private string _number = "";
     [ObservableProperty] private DateTime _assignment = DateTime.Today;
@@ -112,10 +115,26 @@ public partial class TemporaryModel : ObservableObject, ILoadable
         Kind ??= Kinds[0];
         Scope ??= Scopes[0];
         Mahalli ??= MahalliModes[0];
-        var page = await _app.SearchPersonnelAsync(null, false, 1, 100, CancellationToken.None);
+        await ReloadPeople(null);
+    }
+
+    partial void OnPersonQueryChanged(string value) => _ = ReloadPeople(value, ++_searchGeneration);
+
+    private async Task ReloadPeople(string? term, int generation = 0)
+    {
+        if (generation != 0)
+        {
+            await Task.Delay(300);
+            if (generation != _searchGeneration)
+                return;
+        }
+        var page = await _app.SearchPersonnelAsync(string.IsNullOrWhiteSpace(term) ? null : term.Trim(), false, 1, 50, CancellationToken.None);
+        var selected = Person?.Row.Id;
         People.Clear();
         foreach (var row in page.Items)
             People.Add(new PersonPick(row));
+        if (selected is long id)
+            Person = People.FirstOrDefault(x => x.Row.Id == id);
     }
 
     partial void OnPersonChanged(PersonPick? value) => Schedule();
@@ -222,7 +241,7 @@ public partial class TemporaryModel : ObservableObject, ILoadable
         Travel = MoneyPolicy.Format(outcome.TravelKurus);
         Lodging = MoneyPolicy.Format(outcome.AccommodationKurus);
         OtherTotal = MoneyPolicy.Format(outcome.OtherKurus);
-        Total = MoneyPolicy.Format(outcome.TotalKurus ?? outcome.PreviewTotalKurus);
+        Total = Ui.Settled(outcome.TotalKurus, outcome.PreviewTotalKurus);
         Payable = MoneyPolicy.Format(outcome.PayableKurus);
         Refund = MoneyPolicy.Format(outcome.RefundKurus);
         Verification = TurkishLabels.Verification(outcome.Verification) + (outcome.CanFinalize ? " · kesinleştirilebilir" : " · kesin sonuç değil");

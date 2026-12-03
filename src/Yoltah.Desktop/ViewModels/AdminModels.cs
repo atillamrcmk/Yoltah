@@ -73,7 +73,7 @@ public partial class HistoryModel : ObservableObject, ILoadable
         try
         {
             var id = await _app.CorrectAsync(Selected.CalculationId, CancellationToken.None);
-            Detail = "Düzeltme taslağı açıldı. Görev kaydı: " + id + ". Önceki kesin kayıt duruyor.";
+            Detail = "Düzeltme taslağı açıldı. Hesap kaydı: " + id + ". Önceki kesin kayıt ve avans satırı duruyor.";
         }
         catch (Exception ex)
         {
@@ -317,7 +317,7 @@ public partial class SettingsModel : ObservableObject, ILoadable
     [ObservableProperty] private Choice<AppRole>? _role;
     [ObservableProperty] private string _backupPassword = "";
     [ObservableProperty] private string _status = "";
-    public string About => "YOLTAH " + _app.Version + " yerel çalışır. Adalet Bakanlığı veya CTE ürünü değildir. Kesinleşmiş kayıt harcama yetkilisinin imzası yerine geçmez. Veri tabanı dosyasına doğrudan erişen kişiye karşı mutlak değiştirilemezlik iddia edilmez.";
+    public string About => "YOLTAH " + _app.Version + " internetsiz hesap, mali kontrol ve kurum içi kayıt aracıdır. e-Yolluk, HYS, BKMYS veya UYAP yerine geçmez. Bu sistemlere bağlanmaz ve veri göndermez. Adalet Bakanlığı veya CTE ürünü değildir. Kesinleşmiş kayıt harcama yetkilisinin imzası yerine geçmez. Resmî tahakkuk, kurum örnekleriyle doğrulanmadan tamamlanmış sayılmaz. Self-contained klasörün tamamı taşınır; tek EXE yeterli değildir.";
 
     public async Task LoadAsync()
     {

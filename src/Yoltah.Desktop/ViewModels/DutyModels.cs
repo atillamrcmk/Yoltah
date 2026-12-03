@@ -13,13 +13,23 @@ public partial class FamilyDraft : ObservableObject
     [ObservableProperty] private Choice<FamilyRelation>? _relation;
     [ObservableProperty] private bool _eligible = true;
     [ObservableProperty] private bool _spouseOfficer;
+    [ObservableProperty] private Choice<SpouseRoute>? _route;
     [ObservableProperty] private bool _together = true;
+    [ObservableProperty] private bool _paidElsewhere;
+    public IReadOnlyList<Choice<SpouseRoute>> Routes { get; } =
+    [
+        new("Güzergâh belirsiz", SpouseRoute.Unspecified),
+        new("Atanmadı", SpouseRoute.NotAppointed),
+        new("Aynı yerden aynı yere", SpouseRoute.SamePlace),
+        new("Farklı görev yeri", SpouseRoute.DifferentPlace)
+    ];
     [ObservableProperty] private string _transport = "";
 }
 
 public partial class PermanentModel : ObservableObject, ILoadable
 {
     private readonly YoltahApp _app;
+    private int _searchGeneration;
     public PermanentModel(YoltahApp app) => _app = app;
 
     public ObservableCollection<PersonPick> People { get; } = [];
@@ -49,18 +59,46 @@ public partial class PermanentModel : ObservableObject, ILoadable
     [ObservableProperty] private string _advance = "";
     [ObservableProperty] private string _total = "—";
     [ObservableProperty] private string _verification = "";
+    [ObservableProperty] private string _personQuery = "";
+    [ObservableProperty] private bool _partialTime;
+    [ObservableProperty] private bool _subjectTo6245;
+    [ObservableProperty] private bool _alreadyPaid;
+    [ObservableProperty] private bool _halfDistance;
+    [ObservableProperty] private string _linkedSpouse = "";
     [ObservableProperty] private string _status = "Mesafe uydurulmaz. Cetvelde yoksa elle girin.";
 
     public async Task LoadAsync()
     {
-        var page = await _app.SearchPersonnelAsync(null, false, 1, 100, CancellationToken.None);
+        await ReloadPeople(null);
+    }
+
+    partial void OnPersonQueryChanged(string value) => _ = ReloadPeople(value, ++_searchGeneration);
+
+    private async Task ReloadPeople(string? term, int generation = 0)
+    {
+        if (generation != 0)
+        {
+            await Task.Delay(300);
+            if (generation != _searchGeneration)
+                return;
+        }
+        var page = await _app.SearchPersonnelAsync(string.IsNullOrWhiteSpace(term) ? null : term.Trim(), false, 1, 50, CancellationToken.None);
+        var selected = Person?.Row.Id;
         People.Clear();
         foreach (var row in page.Items)
             People.Add(new PersonPick(row));
+        Person = People.FirstOrDefault(x => x.Row.Id == selected) ?? Person;
     }
 
     [RelayCommand]
-    private void AddFamily() => Family.Add(new FamilyDraft { Relation = Relations[0] });
+    private void AddFamily() => Family.Add(new FamilyDraft { Relation = Relations[0], Route = new Choice<SpouseRoute>("Güzergâh belirsiz", SpouseRoute.Unspecified) });
+
+    [RelayCommand]
+    private void RemoveFamily(FamilyDraft? row)
+    {
+        if (row is not null)
+            Family.Remove(row);
+    }
 
     [RelayCommand]
     private async Task FindDistanceAsync()
@@ -83,7 +121,7 @@ public partial class PermanentModel : ObservableObject, ILoadable
         try
         {
             var outcome = await _app.PreviewPermanentAsync(Build(false), CancellationToken.None);
-            Total = MoneyPolicy.Format(outcome.TotalKurus ?? outcome.PreviewTotalKurus);
+            Total = Ui.Settled(outcome.TotalKurus, outcome.PreviewTotalKurus);
             Verification = TurkishLabels.Verification(outcome.Verification);
             Lines.Clear();
             foreach (var line in outcome.Lines)
@@ -125,13 +163,16 @@ public partial class PermanentModel : ObservableObject, ILoadable
             Relation = x.Relation?.Value ?? FamilyRelation.Diger,
             Eligible = x.Eligible,
             CivilServantSpouse = x.SpouseOfficer,
+            SpouseRoute = x.SpouseOfficer ? x.Route?.Value ?? SpouseRoute.Unspecified : SpouseRoute.NotApplicable,
             TravelsWithOfficer = x.Together,
+            PaidOnLinkedRecord = x.PaidElsewhere,
             TransportKurus = Ui.Kurus(x.Transport),
             DisplayName = x.Name
-        }).ToList(), finalize);
+        }).ToList(), finalize, PartialTime, SubjectTo6245, AlreadyPaid, HalfDistance, LinkedSpouse);
 }
 
 public sealed record EscortLine(string Name, string Registry, string Total, string State, string Note);
+public sealed record ShareLine(string Name, string Documented, string Cap, string Payable);
 
 public partial class EscortModel : ObservableObject, ILoadable
 {
@@ -142,6 +183,7 @@ public partial class EscortModel : ObservableObject, ILoadable
 
     public ObservableCollection<PersonPick> People { get; } = [];
     public ObservableCollection<EscortLine> Results { get; } = [];
+    public ObservableCollection<ShareLine> Shares { get; } = [];
     public ObservableCollection<Choice<TemporaryMissionKind>> Kinds { get; } = Enum.GetValues<TemporaryMissionKind>().Select(x => new Choice<TemporaryMissionKind>(TurkishLabels.Mission(x), x)).ToList().ToObservable();
     public ObservableCollection<Choice<int>> MahalliModes { get; } =
     [
@@ -165,8 +207,13 @@ public partial class EscortModel : ObservableObject, ILoadable
     [ObservableProperty] private bool _officialVehicle = true;
     [ObservableProperty] private string _prior = "0";
     [ObservableProperty] private bool _priorConfirmed;
+    [ObservableProperty] private string _invoiceNumber = "";
+    [ObservableProperty] private DateTime _invoiceDate = DateTime.Today;
+    [ObservableProperty] private string _invoiceTotal = "";
+    [ObservableProperty] private bool _equalSplit;
+    [ObservableProperty] private bool _institutionPaid;
     [ObservableProperty] private string _progress = "";
-    [ObservableProperty] private string _status = "Her personelin gündeliği kendi derece ve ek göstergesine göre hesaplanır.";
+    [ObservableProperty] private string _status = "Ortak faturada kişi tutarı varsa onu kullanın. Eşit bölüşüm taslak kalır.";
 
     public async Task LoadAsync()
     {
@@ -197,11 +244,30 @@ public partial class EscortModel : ObservableObject, ILoadable
             return;
         }
         var mode = Mahalli?.Value ?? 0;
+        var people = chosen.Select(x => new EscortPersonSave(x.Row.Id, Ui.Kurus(x.Advance), [], string.IsNullOrWhiteSpace(x.Transport) ? [] : [new ExpenseInput { Description = "Yol", AmountKurus = Ui.Kurus(x.Transport), PersonalVehicle = false }], [])).ToList();
+        IReadOnlyList<SharedExpenseInput>? shared = null;
+        if (!string.IsNullOrWhiteSpace(InvoiceNumber) || !string.IsNullOrWhiteSpace(InvoiceTotal))
+        {
+            var documented = chosen.Select(x => new SharedPersonAmount
+            {
+                PersonnelId = x.Row.Id,
+                AmountKurus = string.IsNullOrWhiteSpace(x.Share) ? null : Ui.Kurus(x.Share),
+                Free = false
+            }).ToList();
+            shared = [new SharedExpenseInput
+            {
+                InvoiceNumber = InvoiceNumber.Trim(),
+                Date = DateOnly.FromDateTime(InvoiceDate),
+                TotalKurus = Ui.Kurus(InvoiceTotal),
+                InstitutionPaid = InstitutionPaid,
+                EqualSplit = EqualSplit && documented.All(x => x.AmountKurus is null),
+                People = documented
+            }];
+        }
         var request = new EscortSave(Number, DateOnly.FromDateTime(Assignment), Kind?.Value ?? TemporaryMissionKind.HukumluTutukluSevki,
             Reason, Origin, Province, District, Ui.At(DepartDay, DepartClock, 8), Ui.At(ReturnDay, ReturnClock, 20), OfficialVehicle,
             mode == 0 ? null : mode == 1, mode != 0, int.TryParse(Prior, out var prior) ? prior : 0, PriorConfirmed,
-            chosen.Select(x => new EscortPersonSave(x.Row.Id, Ui.Kurus(x.Advance), [], string.IsNullOrWhiteSpace(x.Transport) ? [] : [new ExpenseInput { Description = "Yol", AmountKurus = Ui.Kurus(x.Transport), PersonalVehicle = false }], [])).ToList(),
-            finalize);
+            people, finalize, shared);
         var progress = new Progress<int>(n => Progress = n + " / " + chosen.Count);
         try
         {
@@ -209,9 +275,15 @@ public partial class EscortModel : ObservableObject, ILoadable
             {
                 var views = await _app.PreviewEscortAsync(request, progress, _cancel.Token);
                 Results.Clear();
+                Shares.Clear();
                 foreach (var view in views)
+                {
                     Results.Add(new EscortLine(view.Name, view.Registry, MoneyPolicy.Format(view.Outcome.TotalKurus ?? view.Outcome.PreviewTotalKurus), view.Outcome.CanFinalize ? "Uygun" : "Kesin değil", view.Error ?? string.Join(" ", view.Outcome.Findings.Select(x => x.Message))));
-                Status = views.Count(x => x.Outcome.CanFinalize) + " personel kesinleştirilebilir. Hatalı satır diğerlerini durdurmaz.";
+                    foreach (var stay in view.Outcome.Stays)
+                        Shares.Add(new ShareLine(view.Name, MoneyPolicy.Format(stay.InvoiceKurus), MoneyPolicy.Format(stay.CapKurus), MoneyPolicy.Format(stay.PayableKurus)));
+                }
+                var payable = views.SelectMany(x => x.Outcome.Stays).Sum(x => x.PayableKurus);
+                Status = views.Count(x => x.Outcome.CanFinalize) + " personel kesinleştirilebilir. Ortak konaklamanın ödenebilir toplamı " + MoneyPolicy.Format(payable) + ".";
             }
             else
             {

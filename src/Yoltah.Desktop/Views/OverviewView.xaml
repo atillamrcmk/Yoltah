@@ -3,29 +3,56 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Genel bakış" Style="{StaticResource PageTitle}"/>
-        <UniformGrid DockPanel.Dock="Top" Columns="5" Margin="0,0,0,12">
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10" Margin="0,0,8,0">
-                <StackPanel><TextBlock Text="Bu ay" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding Month}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button Content="Yeni geçici görev" Style="{StaticResource PrimaryButton}" Command="{Binding GoCommand}" CommandParameter="gecici" Margin="0,0,8,8"/>
+            <Button Content="Yeni sürekli görev" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="surekli" Margin="0,0,8,8"/>
+            <Button Content="Yeni toplu sevk" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="sevk" Margin="0,0,8,8"/>
+            <Button Content="Personel ekle" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="personel" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,16">
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Bu ay hesaplanan" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="{Binding Month}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10" Margin="0,0,8,0">
-                <StackPanel><TextBlock Text="Kesinleşen" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding Completed}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Bekleyen taslak" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="{Binding Pending}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10" Margin="0,0,8,0">
-                <StackPanel><TextBlock Text="Bekleyen" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding Pending}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Açık avans" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="{Binding Advances}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10" Margin="0,0,8,0">
-                <StackPanel><TextBlock Text="Açık avans" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding Advances}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
-            </Border>
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
-                <StackPanel><TextBlock Text="Eksik belge" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding Missing}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Tamamlanan" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="{Binding Completed}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
             </Border>
         </UniformGrid>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-            <Button Content="Yeni geçici görev" Style="{StaticResource PrimaryButton}" Command="{Binding GoCommand}" CommandParameter="gecici" Margin="0,0,8,0"/>
-            <Button Content="Yeni sürekli görev" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="surekli" Margin="0,0,8,0"/>
-            <Button Content="Sevk" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="sevk" Margin="0,0,8,0"/>
-            <Button Content="Personel" Style="{StaticResource QuietButton}" Command="{Binding GoCommand}" CommandParameter="personel"/>
-        </StackPanel>
-        <ListBox ItemsSource="{Binding Recent}" BorderBrush="{StaticResource LineBrush}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="280"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,16,0">
+                <TextBlock DockPanel.Dock="Top" Text="Son işlemler" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+                <TextBlock Text="Kayıtlı işlem yok." Style="{StaticResource Hint}" Visibility="{Binding HasRecent, Converter={StaticResource Hide}}"/>
+                <ListBox ItemsSource="{Binding Recent}" Visibility="{Binding HasRecent, Converter={StaticResource Vis}}"/>
+            </DockPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="İnceleme" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+                <TextBlock Text="İnceleme bekleyen hesap" Style="{StaticResource Hint}"/>
+                <TextBlock Text="{Binding Pending}" FontSize="18" FontWeight="SemiBold" Margin="0,2,0,12"/>
+                <TextBlock Text="Eksik belge" Style="{StaticResource Hint}"/>
+                <TextBlock Text="{Binding Missing}" FontSize="18" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                <TextBlock Text="Ayrı bir uyarı listesi tutulmuyor. Sayılar kayıt durumundan gelir." Style="{StaticResource Hint}"/>
+            </StackPanel>
+        </Grid>
     </DockPanel>
 </UserControl>

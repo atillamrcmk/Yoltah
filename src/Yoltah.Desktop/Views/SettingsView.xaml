@@ -6,13 +6,19 @@
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,6,0,0"/>
         <TabControl>
             <TabItem Header="Kurum">
-                <StackPanel Margin="8">
-                    <TextBox Text="{Binding Name}" ToolTip="Kurum"/>
-                    <TextBox Text="{Binding Unit}" Margin="0,6,0,0" ToolTip="Birim"/>
-                    <TextBox Text="{Binding Province}" Margin="0,6,0,0" ToolTip="İl"/>
-                    <TextBox Text="{Binding District}" Margin="0,6,0,0" ToolTip="İlçe"/>
-                    <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveInstitutionCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="4" Width="480" HorizontalAlignment="Left">
+                        <TextBlock Text="Kurum adı" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Name}"/>
+                        <TextBlock Text="Birim" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding Unit}"/>
+                        <TextBlock Text="İl" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding Province}"/>
+                        <TextBlock Text="İlçe" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding District}"/>
+                        <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveInstitutionCommand}" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="Memuriyet mahalli">
                 <DockPanel Margin="8">
@@ -63,11 +69,15 @@
                 </DockPanel>
             </TabItem>
             <TabItem Header="Kullanıcılar">
-                <StackPanel Margin="8">
-                    <TextBox Text="{Binding UserName}" ToolTip="Kullanıcı adı"/>
-                    <TextBox Text="{Binding Display}" Margin="0,6,0,0" ToolTip="Ad soyad"/>
-                    <PasswordBox x:Name="UserSecret" Margin="0,6,0,0" PasswordChanged="UserSecretChanged"/>
-                    <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Label" SelectedItem="{Binding Role}" Margin="0,6,0,0"/>
+                <StackPanel Margin="4">
+                    <TextBlock Text="Kullanıcı adı" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding UserName}"/>
+                    <TextBlock Text="Ad soyad" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Display}"/>
+                    <TextBlock Text="Parola" Style="{StaticResource FieldLabel}"/>
+                    <PasswordBox x:Name="UserSecret" PasswordChanged="UserSecretChanged"/>
+                    <TextBlock Text="Rol" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Label" SelectedItem="{Binding Role}"/>
                     <Button Content="Kullanıcı kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveUserCommand}" HorizontalAlignment="Left" Margin="0,8,0,8"/>
                     <DataGrid ItemsSource="{Binding Users}" Height="180">
                         <DataGrid.Columns>

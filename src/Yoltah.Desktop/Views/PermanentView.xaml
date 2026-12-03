@@ -1,72 +1,126 @@
 <UserControl x:Class="Yoltah.Desktop.Views.PermanentView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="Sürekli görev yolluğu" Style="{StaticResource PageTitle}"/>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-            <Button Content="Hesapla" Style="{StaticResource QuietButton}" Command="{Binding CalculateCommand}" Margin="0,0,6,0"/>
-            <Button Content="Taslak" Style="{StaticResource QuietButton}" Command="{Binding SaveCommand}" CommandParameter="taslak" Margin="0,0,6,0"/>
-            <Button Content="Kesinleştir" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" CommandParameter="kesin"/>
-        </StackPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Margin="0,0,12,0">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Sürekli görev yolluğu" Style="{StaticResource PageTitle}"/>
+        <TextBlock Grid.Row="1" Text="{Binding Status}" Style="{StaticResource Hint}" Margin="0,0,0,8"/>
+        <WrapPanel Grid.Row="3" Margin="0,12,0,0">
+            <Button Content="Hesapla" Style="{StaticResource QuietButton}" Command="{Binding CalculateCommand}" Margin="0,0,8,8"/>
+            <Button Content="Taslak" Style="{StaticResource QuietButton}" Command="{Binding SaveCommand}" CommandParameter="taslak" Margin="0,0,8,8"/>
+            <Button Content="Kesinleştir" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" CommandParameter="kesin" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <Grid x:Name="WorkGrid" Grid.Row="2" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollViewer x:Name="FormPanel" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="Personel" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Personel ara" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding PersonQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ad, soyad veya sicil"/>
+                    <TextBlock Text="Personel" Style="{StaticResource FieldLabel}"/>
                     <ComboBox ItemsSource="{Binding People}" DisplayMemberPath="Label" SelectedItem="{Binding Person}"/>
-                    <TextBlock Text="Eski görev yeri" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding OldPlace, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Yeni görev yeri" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding NewPlace, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Atama tarihi" Style="{StaticResource FieldLabel}"/><DatePicker SelectedDate="{Binding Assignment}"/>
-                    <TextBlock Text="Atama onayı" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Approval, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Eski memuriyet mahalli" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding OldMahalli}"/>
-                    <TextBlock Text="Yeni memuriyet mahalli" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding NewMahalli}"/>
-                    <TextBlock Text="Çıkış il / ilçe" Style="{StaticResource FieldLabel}"/>
-                    <UniformGrid Columns="2"><TextBox Text="{Binding FromProvince}" Margin="0,0,4,0"/><TextBox Text="{Binding FromDistrict}"/></UniformGrid>
-                    <TextBlock Text="Varış il / ilçe" Style="{StaticResource FieldLabel}"/>
-                    <UniformGrid Columns="2"><TextBox Text="{Binding ToProvince}" Margin="0,0,4,0"/><TextBox Text="{Binding ToDistrict}"/></UniformGrid>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Content="Cetvelden bul" Style="{StaticResource QuietButton}" Command="{Binding FindDistanceCommand}" Margin="0,0,6,0"/>
-                        <TextBox Width="100" Text="{Binding Kilometers, UpdateSourceTrigger=PropertyChanged}"/>
-                    </StackPanel>
-                    <TextBlock Text="Kaynak" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding DistanceSource}"/>
-                    <TextBlock Text="Yolculuk" Style="{StaticResource FieldLabel}"/>
-                    <DockPanel><DatePicker SelectedDate="{Binding TravelStart}" Width="140"/><TextBox Text="{Binding StartClock}" Width="70" Margin="6,0"/></DockPanel>
-                    <DockPanel Margin="0,4,0,0"><DatePicker SelectedDate="{Binding TravelEnd}" Width="140"/><TextBox Text="{Binding EndClock}" Width="70" Margin="6,0"/></DockPanel>
-                    <TextBlock Text="Yol gideri" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Transport}"/>
-                    <TextBlock Text="Avans" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Advance}"/>
+                    <CheckBox Content="Kısmi zamanlı 4/B" IsChecked="{Binding PartialTime}"/>
+                    <CheckBox Content="6245'e tabi idare" IsChecked="{Binding SubjectTo6245}"/>
+                    <CheckBox Content="Sözleşme veya kanun zaten sürekli görev yolluğu veriyor" IsChecked="{Binding AlreadyPaid}"/>
+                    <CheckBox Content="Bu kayıt, aynı yere atanan memur eşin kendi hesabıdır (mesafe yarım)" IsChecked="{Binding HalfDistance}"/>
+                    <TextBlock Text="İlişkili eş sicili" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding LinkedSpouse, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Eski görev yeri" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding OldPlace, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Yeni görev yeri" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding NewPlace, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Atama tarihi" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker SelectedDate="{Binding Assignment}"/>
+                    <TextBlock Text="Atama onayı" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Approval, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Eski memuriyet mahalli" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding OldMahalli}"/>
+                    <TextBlock Text="Yeni memuriyet mahalli" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding NewMahalli}"/>
+                    <TextBlock Text="Çıkış il" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding FromProvince}" Margin="0,0,0,0"/>
+                    <TextBlock Text="Çıkış ilçe" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding FromDistrict}"/>
+                    <TextBlock Text="Varış il" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding ToProvince}"/>
+                    <TextBlock Text="Varış ilçe" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding ToDistrict}"/>
+                    <TextBlock Text="Mesafe (km)" Style="{StaticResource FieldLabel}"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Cetvelden bul" Style="{StaticResource QuietButton}" Command="{Binding FindDistanceCommand}" Margin="8,0,0,0"/>
+                        <TextBox Text="{Binding Kilometers, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                    <TextBlock Text="Mesafe kaynağı" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding DistanceSource}"/>
+                    <TextBlock Text="Yolculuk başlangıcı" Style="{StaticResource FieldLabel}"/>
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Right" Width="88" Text="{Binding StartClock}" Margin="8,0,0,0"/>
+                        <DatePicker SelectedDate="{Binding TravelStart}"/>
+                    </DockPanel>
+                    <TextBlock Text="Yolculuk bitişi" Style="{StaticResource FieldLabel}"/>
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Right" Width="88" Text="{Binding EndClock}" Margin="8,0,0,0"/>
+                        <DatePicker SelectedDate="{Binding TravelEnd}"/>
+                    </DockPanel>
+                    <TextBlock Text="Yol gideri" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Transport}"/>
+                    <TextBlock Text="Avans" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Advance}"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="Aile fertleri" Style="{StaticResource Section}"/>
+            </ScrollViewer>
+            <ScrollViewer x:Name="ResultPanel" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="16,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Aile fertleri" Style="{StaticResource Section}" Margin="0,0,0,8"/>
                     <Button Content="Fert ekle" Style="{StaticResource QuietButton}" Command="{Binding AddFamilyCommand}" HorizontalAlignment="Left"/>
-                    <ItemsControl ItemsSource="{Binding Family}" Margin="0,6,0,8">
+                    <ItemsControl ItemsSource="{Binding Family}" Margin="0,8,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="0,0,0,8">
-                                    <TextBox Text="{Binding Name}" ToolTip="Ad"/>
-                                    <ComboBox ItemsSource="{Binding DataContext.Relations, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedItem="{Binding Relation}" Margin="0,4,0,0"/>
-                                    <CheckBox Content="Hak sahibi" IsChecked="{Binding Eligible}"/>
-                                    <CheckBox Content="Memur eş" IsChecked="{Binding SpouseOfficer}"/>
-                                    <CheckBox Content="Birlikte taşınıyor" IsChecked="{Binding Together}"/>
-                                    <TextBox Text="{Binding Transport}" ToolTip="Seyahat gideri" Margin="0,4,0,0"/>
-                                </StackPanel>
+                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Sil" Style="{StaticResource QuietButton}" Command="{Binding DataContext.RemoveFamilyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Margin="8,0,0,0"/>
+                                            <TextBox Text="{Binding Name}" ToolTip="Ad"/>
+                                        </DockPanel>
+                                        <TextBlock Text="Yakınlık" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DataContext.Relations, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedItem="{Binding Relation}"/>
+                                        <CheckBox Content="Hak sahibi" IsChecked="{Binding Eligible}"/>
+                                        <CheckBox Content="Memur eş" IsChecked="{Binding SpouseOfficer}"/>
+                                        <TextBlock Text="Eş güzergâhı" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding Routes}" DisplayMemberPath="Label" SelectedItem="{Binding Route}"/>
+                                        <CheckBox Content="Birlikte taşınıyor" IsChecked="{Binding Together}"/>
+                                        <CheckBox Content="Bu fert diğer eşin hesabında" IsChecked="{Binding PaidElsewhere}"/>
+                                        <TextBlock Text="Seyahat gideri" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding Transport}"/>
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Verification}" Foreground="{StaticResource MutedBrush}"/>
-                    <TextBlock Text="{Binding Total}" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,8"/>
-                    <DataGrid ItemsSource="{Binding Lines}" Height="180">
+                    <TextBlock Text="Hesap özeti" Style="{StaticResource Section}"/>
+                    <TextBlock Text="{Binding Verification}" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="{Binding Total}" Style="{StaticResource MoneyTotal}" Margin="0,8,0,8"/>
+                    <DataGrid ItemsSource="{Binding Lines}" MinHeight="140" MaxHeight="240">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Kalem" Binding="{Binding Left}" Width="*"/>
-                            <DataGridTextColumn Header="Tutar" Binding="{Binding Right}" Width="110"/>
+                            <DataGridTextColumn Header="Tutar" Binding="{Binding Right}" Width="120" ElementStyle="{StaticResource MoneyText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <ItemsControl ItemsSource="{Binding Findings}" Margin="0,8,0,0"/>
-                    <TextBlock Text="Memur eş için (c) bendi ile 10 katın ilişkisi doğrulanmadı. Bu durumda kesin tutar üretilmez." TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}"/>
+                    <ItemsControl ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource NoteList}" Margin="0,8,0,0"/>
+                    <TextBlock Text="Aynı yerden aynı yere atanan memur eş bu kayıtta 10 kat ve aile yol gideri olarak yazılmaz. Mesafe yarımı eşin kendi kaydındadır. Çocuklar bir hesapta kalır. Farklı güzergâh kesinleşmez. Kesin tutar yoksa tutar sıfır gösterilmez." Style="{StaticResource Hint}" Margin="0,12,0,0"/>
                 </StackPanel>
-            </Grid>
-        </ScrollViewer>
-    </DockPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
 </UserControl>

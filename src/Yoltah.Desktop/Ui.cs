@@ -29,6 +29,15 @@ public static class Ui
         return date.Add(time.ToTimeSpan());
     }
 
+    public static string Settled(long? finalAmount, long? preview)
+    {
+        if (finalAmount is long value)
+            return MoneyPolicy.Format(value);
+        if (preview is > 0)
+            return "Önizleme " + MoneyPolicy.Format(preview);
+        return "Kesin tutar yok";
+    }
+
     public static void Fail(YoltahApp app, Exception ex)
     {
         if (ex is YoltahException known)

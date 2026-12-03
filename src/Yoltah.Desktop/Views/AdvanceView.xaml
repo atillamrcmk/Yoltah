@@ -4,20 +4,36 @@
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Avans ve mahsup" Style="{StaticResource PageTitle}"/>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}"/>
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Personel" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
             <ComboBox ItemsSource="{Binding People}" DisplayMemberPath="Label" SelectedItem="{Binding Person}"/>
-            <UniformGrid Columns="3" Margin="0,6,0,0">
-                <TextBox Text="{Binding Number}" Margin="0,0,6,0" ToolTip="Avans no"/>
-                <DatePicker SelectedDate="{Binding Date}" Margin="0,0,6,0"/>
-                <TextBox Text="{Binding Amount}" ToolTip="Tutar"/>
-            </UniformGrid>
-            <TextBox Text="{Binding Notes}" Margin="0,6,0,0" ToolTip="Açıklama"/>
-            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="Avans no" Style="{StaticResource Hint}"/>
+                    <TextBox Text="{Binding Number}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                    <TextBlock Text="Tarih" Style="{StaticResource Hint}"/>
+                    <DatePicker SelectedDate="{Binding Date}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Tutar" Style="{StaticResource Hint}"/>
+                    <TextBox Text="{Binding Amount}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="Açıklama" Style="{StaticResource FieldLabel}"/>
+            <TextBox Text="{Binding Notes}"/>
+            <WrapPanel Margin="0,12,0,0">
                 <Button Content="Avans kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Margin="0,0,6,0"/>
                 <Button Content="Seçileni mahsup et" Style="{StaticResource QuietButton}" Command="{Binding SettleCommand}" Margin="0,0,6,0"/>
                 <Button Content="Yenile" Style="{StaticResource QuietButton}" Command="{Binding RefreshCommand}" Margin="0,0,6,0"/>
-                <CheckBox Content="Yalnız açıklar" IsChecked="{Binding OnlyOpen}" VerticalAlignment="Center"/>
-            </StackPanel>
+                <CheckBox Content="Yalnız açıklar" IsChecked="{Binding OnlyOpen}" VerticalAlignment="Center" Margin="8,8,0,8"/>
+            </WrapPanel>
         </StackPanel>
         <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
             <DataGrid.Columns>

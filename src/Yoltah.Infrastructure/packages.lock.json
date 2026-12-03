@@ -408,14 +408,14 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "CoCRHFym33aUSf/NtWSVSZa99dkd0Hm7OCZUxORBjRB16LNhIEOf8THPqzIYlvKM0nNDAPTRBa1FxEECrgaxxA=="
+        "resolved": "10.0.13",
+        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
       },
       "yoltah.application": {
         "type": "Project",
         "dependencies": {
-          "Yoltah.Domain": "[1.0.0, )",
-          "Yoltah.RuleEngine": "[1.0.0, )"
+          "Yoltah.Domain": "[1.2.0, )",
+          "Yoltah.RuleEngine": "[1.2.0, )"
         }
       },
       "yoltah.domain": {
@@ -425,14 +425,15 @@
         "type": "Project",
         "dependencies": {
           "PDFsharp": "[6.2.1, )",
-          "Yoltah.Application": "[1.0.0, )",
-          "Yoltah.Domain": "[1.0.0, )"
+          "System.Security.Cryptography.Pkcs": "[10.0.13, )",
+          "Yoltah.Application": "[1.2.0, )",
+          "Yoltah.Domain": "[1.2.0, )"
         }
       },
       "yoltah.ruleengine": {
         "type": "Project",
         "dependencies": {
-          "Yoltah.Domain": "[1.0.0, )"
+          "Yoltah.Domain": "[1.2.0, )"
         }
       }
     }

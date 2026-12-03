@@ -3,14 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Raporlar" Style="{StaticResource PageTitle}"/>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <DatePicker SelectedDate="{Binding From}" Width="140"/>
             <DatePicker SelectedDate="{Binding To}" Width="140" Margin="6,0"/>
             <Button Content="Getir" Style="{StaticResource PrimaryButton}" Command="{Binding RunCommand}" Margin="0,0,6,0"/>
             <Button Content="Excel" Style="{StaticResource QuietButton}" Command="{Binding ExportCommand}"/>
             <TextBlock Text="{Binding Total}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding Count, StringFormat={}{0} kayıt}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-        </StackPanel>
+        </WrapPanel>
         <DataGrid ItemsSource="{Binding Lines}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Grup" Binding="{Binding Label}" Width="*"/>
