@@ -14,4 +14,6 @@ Makine: Windows NT 10.0.26300, 16 mantıksal işlemci, yaklaşık 16 GB bellek. 
 
 100 sayfa geçişi aynı pencerede yapıldı. Küme 181 MB’den 307 MB’ye çıktı. Çöp toplama zorlanmadı. 30 dakika ölçülmedi.
 
+Yayınlanan `artifacts/publish/v1.3/win-x64/Yoltah.exe` aynı makinede ölçüldü. İlk pencere 26,9 saniye ve 182 MB. Hemen sonraki açılış 2,1 saniye ve 170 MB. Bu satırlar paket üretildikten sonra yazıldı. Paketin bilgi sürümü `1.3.0+9cd7d3520494304cc224ae6b8f4c07d3044c9ddf` olarak kaldı.
+
 Hedefler: soğuk ilk açılış yaklaşık 3 saniye değil. Sıcak açılış 3 saniyeye yakın. Boşta 150 MB ve kullanımda 250 MB tercihlerinin üstünde.
