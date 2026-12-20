@@ -216,12 +216,19 @@ public static class TemporaryDutyCalculator
                 "HK-33-D"));
         }
 
-        var statuteBlocked = input.Statute != EmploymentStatute.Memur4A || input.IsExternalSecurity;
+        var uzmanErbas = input.Statute == EmploymentStatute.UzmanErbas && !input.IsExternalSecurity;
+        var statuteBlocked = input.IsExternalSecurity || (input.Statute != EmploymentStatute.Memur4A && !uzmanErbas);
         if (input.IsExternalSecurity)
         {
             findings.Add(F("HK-JANDARMA", FindingLevel.Engel,
-                "Jandarma ve diğer harici güvenlik personelinin gündeliği üretilmedi. 26.01.2017 protokolü m. 21-22 ödeme sorumluluğunu Adalet Bakanlığına bırakır; tutar formülü protokolde yoktur. 6245 m. 36 yalnızca erbaş ve er içindir.",
+                "Jandarma ve diğer harici güvenlik personelinin gündeliği üretilmedi. 26.01.2017 protokolü m. 21-22 ödeme sorumluluğunu Adalet Bakanlığına bırakır; tutar formülü protokolde yoktur. 6245 m. 36 yalnızca erbaş ve er içindir. Uzman erbaş bu kutuya yazılmaz.",
                 "HK-36"));
+        }
+        else if (uzmanErbas)
+        {
+            findings.Add(F("HK-3269", FindingLevel.Bilgi,
+                "3269 sayılı Kanun m. 18, geçici görevlendirilen uzman erbaşa 6245 ve bütçe kanunu esaslarına göre harcırah bağlar. Tutar, H Cetvelinden derece ve ek gösterge ile seçilir. Jandarma personelinin tamamı uzman erbaş sayılmaz.",
+                "HK-3269"));
         }
         else if (input.Statute != EmploymentStatute.Memur4A)
         {

@@ -7,6 +7,160 @@ using System.Windows.Forms;
 var exe = args[0];
 var data = args[1];
 var shots = args.Length > 2 ? args[2] : Path.GetTempPath();
+var lines = new List<string>();
+var targetPid = 0;
+if (args.Contains("--sevki"))
+{
+    Directory.CreateDirectory(data);
+    var app = Process.Start(new ProcessStartInfo(exe, "--veri \"" + data + "\"") { UseShellExecute = true })!;
+    targetPid = app.Id;
+    if (!WaitWindow(60000))
+    {
+        Console.WriteLine("Pencere açılmadı.");
+        return;
+    }
+    app.Refresh();
+    if (app.MainWindowHandle != IntPtr.Zero)
+        WindowPlacement.Move(app.MainWindowHandle, 80, 40, 1440, 860);
+    Thread.Sleep(500);
+    if (FindName("Devam") is not null)
+    {
+        if (Find("Kurum") is not null)
+            SetValue("Kurum", "Örnek Kurum");
+        if (Find("AdSoyad") is not null)
+            SetValue("AdSoyad", "Ayşe Yönetici");
+        SetValue("Kullanici", "mutemet");
+        var password = Find("Parola") ?? throw new InvalidOperationException("Parola alanı yok");
+        password.SetFocus();
+        SendKeys.SendWait("Sifre12345");
+        Thread.Sleep(200);
+        Invoke(FindName("Devam")!);
+        Thread.Sleep(1500);
+    }
+    Invoke(FindName("Sevk ve nakil") ?? throw new InvalidOperationException("Sevk ve nakil yok"));
+    Thread.Sleep(800);
+    Invoke(FindName("Örnek sevki doldur ve aktar") ?? throw new InvalidOperationException("Örnek sevk düğmesi yok"));
+    Thread.Sleep(4000);
+    SelectTab("Sonuçlar");
+    app.Refresh();
+    if (app.MainWindowHandle != IntPtr.Zero)
+        WindowPlacement.Move(app.MainWindowHandle, 80, 40, 1440, 860);
+    Console.WriteLine("Sevk örneği dolduruldu. Pencere açık.");
+    return;
+}
+
+if (args.Contains("--v15") || args.Contains("--goster"))
+{
+    Directory.CreateDirectory(data);
+    Directory.CreateDirectory(shots);
+    var app = Process.Start(new ProcessStartInfo(exe, "--veri \"" + data + "\"") { UseShellExecute = true })!;
+    targetPid = app.Id;
+    if (!WaitWindow(60000))
+    {
+        Console.WriteLine("Pencere açılmadı.");
+        return;
+    }
+    app.Refresh();
+    if (app.MainWindowHandle != IntPtr.Zero)
+        WindowPlacement.Move(app.MainWindowHandle, 80, 40, 1440, 860);
+    Thread.Sleep(500);
+    if (FindName("Devam") is not null)
+    {
+        SetValue("Kurum", "Örnek Kurum");
+        SetValue("AdSoyad", "Ayşe Yönetici");
+        SetValue("Kullanici", "mutemet");
+        var password = Find("Parola") ?? throw new InvalidOperationException("Parola alanı yok");
+        password.SetFocus();
+        SendKeys.SendWait("Sifre12345");
+        Thread.Sleep(200);
+        Invoke(FindName("Devam")!);
+        Thread.Sleep(1500);
+    }
+    Invoke(FindName("Sevk ve nakil") ?? throw new InvalidOperationException("Sevk ve nakil yok"));
+    Thread.Sleep(600);
+    SelectTab("Sevk gideri");
+    Invoke(FindName("REF-002") ?? throw new InvalidOperationException("REF-002 yok"));
+    Thread.Sleep(700);
+    var show = args.Contains("--goster");
+    if (!show)
+    {
+        SelectTab("Mali mutabakat");
+        Shot("v15-mutabakat");
+    }
+    SelectTab("Hesaplama dökümü");
+    if (!show)
+        Shot("v15-dokum");
+    SelectTab("Toplu bildirim");
+    Thread.Sleep(400);
+    Invoke(FindName("Dört personeli hesapla") ?? throw new InvalidOperationException("Toplu hesap yok"));
+    Thread.Sleep(500);
+    if (!show)
+    {
+        Shot("v15-toplu");
+        Invoke(FindName("Taslak PDF ve Excel yaz") ?? throw new InvalidOperationException("Taslak yaz yok"));
+        Thread.Sleep(800);
+        Console.WriteLine("V1.5 kabul adımları tamam.");
+        try { app.Kill(true); } catch { }
+    }
+    else
+    {
+        app.Refresh();
+        if (app.MainWindowHandle != IntPtr.Zero)
+            WindowPlacement.Move(app.MainWindowHandle, 80, 40, 1440, 860);
+        Console.WriteLine("Örnek veriler yüklendi. Pencere açık.");
+    }
+    return;
+}
+
+if (args.Contains("--sevk"))
+{
+    Directory.CreateDirectory(data);
+    Directory.CreateDirectory(shots);
+    var sevkProcess = Process.Start(new ProcessStartInfo(exe, "--veri \"" + data + "\"") { UseShellExecute = true })!;
+    targetPid = sevkProcess.Id;
+    if (!WaitWindow(60000))
+    {
+        Console.WriteLine("Pencere açılmadı.");
+        return;
+    }
+    sevkProcess.Refresh();
+    if (sevkProcess.MainWindowHandle != IntPtr.Zero)
+        WindowPlacement.Move(sevkProcess.MainWindowHandle, 80, 40, 1280, 760);
+    Thread.Sleep(500);
+    if (FindName("Devam") is not null)
+    {
+        SetValue("Kurum", "Örnek Kurum");
+        SetValue("AdSoyad", "Ayşe Yönetici");
+        SetValue("Kullanici", "mutemet");
+        var password = Find("Parola") ?? throw new InvalidOperationException("Parola alanı yok");
+        password.SetFocus();
+        SendKeys.SendWait("Sifre12345");
+        Thread.Sleep(200);
+        Invoke(FindName("Devam")!);
+        Thread.Sleep(1500);
+    }
+    var nav = FindName("Sevk ve nakil") ?? throw new InvalidOperationException("Sevk ve nakil yok");
+    Invoke(nav);
+    Thread.Sleep(600);
+    var tab = FindName("Sevk gideri") ?? throw new InvalidOperationException("Sevk gideri yok");
+    if (tab.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var select))
+        ((SelectionItemPattern)select).Select();
+    Thread.Sleep(400);
+    Shot("v14-sevk-genel");
+    var reference = FindName("Referans dökümü") ?? throw new InvalidOperationException("Referans dökümü yok");
+    Invoke(reference);
+    Thread.Sleep(500);
+    Shot("v14-sevk-referans");
+    var breakdown = FindName("Hesaplama dökümü") ?? throw new InvalidOperationException("Hesaplama dökümü yok");
+    if (breakdown.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var breakdownSelect))
+        ((SelectionItemPattern)breakdownSelect).Select();
+    Thread.Sleep(400);
+    Shot("v14-sevk-dokum");
+    Console.WriteLine("Sevk gideri ekranı açıldı.");
+    try { sevkProcess.Kill(true); } catch { }
+    return;
+}
+
 if (args.Contains("--sure"))
 {
     long Once()
@@ -39,7 +193,6 @@ Directory.CreateDirectory(shots);
 using (var graphics = Graphics.FromHwnd(IntPtr.Zero))
     Console.WriteLine($"DPI {graphics.DpiX}x{graphics.DpiY}");
 var log = Path.Combine(shots, "ui-log.txt");
-var lines = new List<string>();
 
 void Note(string text)
 {
@@ -47,7 +200,26 @@ void Note(string text)
     Console.WriteLine(text);
 }
 
-AutomationElement? Window() => AutomationElement.RootElement.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, "YOLTAH – Yolluk ve Harcırah Hesaplama"));
+AutomationElement? Window()
+{
+    var windows = AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, "YOLTAH – Yolluk ve Harcırah Hesaplama"));
+    foreach (AutomationElement window in windows)
+    {
+        if (targetPid == 0 || window.Current.ProcessId == targetPid)
+            return window;
+    }
+    return null;
+}
+
+void SelectTab(string name)
+{
+    var tab = FindName(name) ?? throw new InvalidOperationException(name + " yok");
+    if (tab.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var pattern))
+        ((SelectionItemPattern)pattern).Select();
+    else
+        Invoke(tab);
+    Thread.Sleep(350);
+}
 
 void Shot(string name)
 {
@@ -117,6 +289,7 @@ void Invoke(AutomationElement element)
 
 var started = Stopwatch.StartNew();
 var process = Process.Start(new ProcessStartInfo(exe, "--veri \"" + data + "\" --olcum --bag") { UseShellExecute = true })!;
+targetPid = process.Id;
 if (!WaitWindow(60000))
 {
     Note("İlk pencere 20 saniyede açılmadı.");

@@ -15,6 +15,8 @@ public partial class HistoryModel : ObservableObject, ILoadable
 {
     private readonly YoltahApp _app;
     public HistoryModel(YoltahApp app) => _app = app;
+
+    public CollectiveTravelModel Collective { get; } = new();
     public ObservableCollection<HistoryRow> Rows { get; } = [];
     [ObservableProperty] private string _term = "";
     [ObservableProperty] private HistoryRow? _selected;

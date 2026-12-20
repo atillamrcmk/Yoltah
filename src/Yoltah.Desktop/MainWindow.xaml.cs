@@ -10,6 +10,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = model;
+#if DEBUG
+        DevLogin.Attach(LoginPanel, Secret, model);
+#endif
     }
 
     private void SecretChanged(object sender, RoutedEventArgs e)

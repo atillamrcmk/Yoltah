@@ -15,6 +15,8 @@ public static class DraftPdf
             GlobalFontSettings.FontResolver = new NotoResolver();
     }
 
+    public static void EnsureFont() { }
+
     public static void Write(string path, string institution, string personnel, CalculationOutcome outcome, bool finalized)
     {
         var document = new PdfDocument();
@@ -86,6 +88,74 @@ public static class DraftPdf
         gfx.DrawString("Kalem", font, XBrushes.Black, new XRect(40, 80, 100, 14), XStringFormats.TopLeft);
         gfx.DrawString("Hesaplama", font, XBrushes.Black, new XRect(164, 80, 200, 14), XStringFormats.TopLeft);
         gfx.DrawString("Tutar", font, XBrushes.Black, new XRect(424, 80, 100, 14), XStringFormats.TopLeft);
+    }
+
+    public static void WriteRows(string path, string title, string banner, IReadOnlyList<(string Label, string Value, string Note)> rows)
+    {
+        var document = new PdfDocument();
+        document.Info.Title = title;
+        var font = new XFont("Noto Sans", 11, XFontStyleEx.Regular);
+        var bold = new XFont("Noto Sans", 14, XFontStyleEx.Regular);
+        var page = document.AddPage();
+        page.Size = PageSize.A4;
+        var gfx = XGraphics.FromPdfPage(page);
+        var y = 42d;
+        void NewPage()
+        {
+            gfx.Dispose();
+            page = document.AddPage();
+            page.Size = PageSize.A4;
+            gfx = XGraphics.FromPdfPage(page);
+            y = 42;
+        }
+        gfx.DrawString(title, bold, XBrushes.Black, new XRect(36, y, 520, 20), XStringFormats.TopLeft);
+        y += 24;
+        foreach (var line in Wrap(banner, 78))
+        {
+            gfx.DrawString(line, font, XBrushes.Black, new XRect(36, y, 520, 15), XStringFormats.TopLeft);
+            y += 15;
+        }
+        y += 10;
+        foreach (var row in rows)
+        {
+            var notes = Wrap(row.Note, 78).ToList();
+            if (notes.Count == 0)
+                notes.Add("");
+            if (y > 760)
+                NewPage();
+            gfx.DrawString(row.Label, bold, XBrushes.Black, new XRect(36, y, 340, 16), XStringFormats.TopLeft);
+            gfx.DrawString(row.Value, font, XBrushes.Black, new XRect(380, y, 176, 16), XStringFormats.TopRight);
+            y += 16;
+            foreach (var line in notes)
+            {
+                if (y > 790)
+                    NewPage();
+                gfx.DrawString(line, font, XBrushes.Black, new XRect(36, y, 520, 15), XStringFormats.TopLeft);
+                y += 15;
+            }
+            y += 8;
+        }
+        gfx.Dispose();
+        document.Save(path);
+    }
+
+    private static IEnumerable<string> Wrap(string text, int width)
+    {
+        var words = text.Split(' ');
+        var line = "";
+        foreach (var word in words)
+        {
+            var next = line.Length == 0 ? word : line + " " + word;
+            if (next.Length > width && line.Length > 0)
+            {
+                yield return line;
+                line = word;
+            }
+            else
+                line = next;
+        }
+        if (line.Length > 0)
+            yield return line;
     }
 
     private static string Trim(string value, int max) => value.Length <= max ? value : value[..max];

@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Gelistirme": {
+      "commandName": "Project",
+      "commandLineArgs": "--gelistirme"
+    },
+    "Asil veri": {
+      "commandName": "Project"
+    }
+  }
+}

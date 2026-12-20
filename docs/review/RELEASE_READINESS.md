@@ -1,9 +1,16 @@
-# Yayın hazırlığı
+# V1.5 yayın hazırlığı
 
-Hazır olan: self-contained `win-x64` klasörü, ZIP, sürüm 1.2.0, PKCS 10.0.13 paket sabiti ve yayınlanan dosyanın 10.0.15 ürün sürümü, 66 otomatik test, sentetik arayüz dolaşması, ikinci pencere engeli.
+| Kontrol | Sonuç |
+|---|---|
+| Performans dışı testler | PASS. 101 + 1 + 8, başarısız 0. |
+| Güvenlik açığı taraması | PASS. Bildirilen açık yok. |
+| Self-contained win-x64 | PASS. ReadyToRun kapalı. |
+| V1.4 paketi duruyor | PASS. |
+| ZIP | PASS. Yaklaşık 67,2 MB. |
+| Yayınlanan EXE’de REF-002 ve toplu bildirim | PASS. Sentetik pencerede görüldü. |
+| Kaynak kayıt kimliği ile bilgi sürümü | FAIL. Bilgi sürümü 70f3d37. V1.5 değişiklikleri kayıtsız. |
+| 30 dakika ve 100 geçiş | NOT TESTED. |
+| DPI ölçekleri | NOT TESTED. |
+| Kurum teyidi | BLOCKED. Seviye 5 yok. Kesin tahakkuk kapalı. |
 
-Hazır olmayan: soğuk açılış 3 saniye hedefini tutmuyor. 30 dakika bellek ve 100 modül turu ölçülmedi. KGM cetveli yok. 5275 mali kuralı yok. Örnek 27/28/29 güncel şablon değil. 4/B geçici görev sözleşme formu yok. Kurum mutemet örneği yok.
-
-Kurum bilgisayarına gerçek personel verisiyle kurulmadan önce yetkili izin alınmalıdır. Test veri tabanları `artifacts/ui-data` ve `artifacts/perf-v12` altındadır. Kullanıcı veri klasörüne yazılmadı.
-
-Tek EXE taşınmaz. `artifacts/publish/v1.2/win-x64` klasörünün tamamı veya ZIP birlikte gider.
+Uygulama Adalet Bakanlığı veya CTE yazılımı değildir. HYS, e-Yolluk ve UYAP yerine geçmez.

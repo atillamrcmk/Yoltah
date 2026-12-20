@@ -21,7 +21,8 @@ public partial class PersonnelModel : ObservableObject, ILoadable
         new("657 sayılı Kanun 4/A", EmploymentStatute.Memur4A),
         new("657 sayılı Kanun 4/B", EmploymentStatute.Sozlesmeli4B),
         new("Diğer statü", EmploymentStatute.Diger),
-        new("Harici kurum personeli", EmploymentStatute.HariciKurum)
+        new("Harici kurum personeli", EmploymentStatute.HariciKurum),
+        new("Uzman erbaş", EmploymentStatute.UzmanErbas)
     ];
     public ObservableCollection<string> Headers { get; } = [];
     public ObservableCollection<MapChoice> Maps { get; } = [];

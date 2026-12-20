@@ -8,10 +8,9 @@
       "yoltah.ruleengine": {
         "type": "Project",
         "dependencies": {
-          "Yoltah.Domain": "[1.3.0, )"
+          "Yoltah.Domain": "[1.5.0, )"
         }
       }
-    },
-    "net10.0/win-x64": {}
+    }
   }
 }

@@ -142,6 +142,7 @@ internal static class ExcelSheets
                 "4/B" => EmploymentStatute.Sozlesmeli4B,
                 "Diğer" => EmploymentStatute.Diger,
                 "Harici" => EmploymentStatute.HariciKurum,
+                "Uzman erbaş" => EmploymentStatute.UzmanErbas,
                 _ => EmploymentStatute.Memur4A
             };
             rows.Add(new ParsedPerson(r, new PersonnelEdit(null, ad, soyad, sicil, Cell("Unvan"), statute, statute == EmploymentStatute.HariciKurum, Cell("Birim"), kadro, aylik, kademe, ek, Cell("GorevYeri"), Cell("MemuriyetMahalli"), start, true, false), null));

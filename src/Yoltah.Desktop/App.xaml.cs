@@ -30,6 +30,13 @@ public partial class App : System.Windows.Application
         StartupLog.Mark("bağımlılık kabı yok, doğrudan kurulum");
         var dataArg = Array.IndexOf(e.Args, "--veri");
         Backend = dataArg >= 0 && dataArg + 1 < e.Args.Length ? new YoltahApp(e.Args[dataArg + 1]) : YoltahApp.CreateDefault();
+#if DEBUG
+        if (dataArg < 0 && e.Args.Contains("--gelistirme"))
+        {
+            DevLogin.Enabled = true;
+            Backend = new YoltahApp(DevLogin.DataDirectory);
+        }
+#endif
         StartupLog.Mark("uygulama nesnesi");
         var mutexName = "Local\\YOLTAH-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Backend.DatabasePath.ToUpperInvariant())));
         _singleDatabase = new Mutex(true, mutexName, out var first);

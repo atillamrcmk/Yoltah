@@ -7,7 +7,7 @@
     <Grid>
         <Grid Visibility="{Binding SignedIn, Converter={StaticResource Hide}}" Background="{StaticResource AppBgBrush}">
             <Border Width="440" MaxWidth="480" Padding="24" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <StackPanel>
+                <StackPanel x:Name="LoginPanel">
                     <TextBlock Text="YOLTAH" FontSize="24" FontWeight="SemiBold"/>
                     <TextBlock Text="Yolluk ve harcırah hesaplama. e-Yolluk, HYS, BKMYS veya UYAP yerine geçmez." Style="{StaticResource Hint}" Margin="0,8,0,16"/>
                     <TextBlock Text="Kurum adı" Style="{StaticResource FieldLabel}" Visibility="{Binding SetupMode, Converter={StaticResource Vis}}"/>

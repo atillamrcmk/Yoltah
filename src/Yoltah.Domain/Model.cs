@@ -14,7 +14,8 @@ public enum EmploymentStatute
     Memur4A = 0,
     Sozlesmeli4B = 1,
     Diger = 2,
-    HariciKurum = 3
+    HariciKurum = 3,
+    UzmanErbas = 4
 }
 
 public enum DutyModule
@@ -126,6 +127,7 @@ public static class TurkishLabels
         EmploymentStatute.Sozlesmeli4B => "657 sayılı Kanun 4/B",
         EmploymentStatute.Diger => "Diğer statü",
         EmploymentStatute.HariciKurum => "Harici kurum personeli",
+        EmploymentStatute.UzmanErbas => "Uzman erbaş",
         _ => value.ToString()
     };
 
